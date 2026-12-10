@@ -30,6 +30,48 @@ void main() {
     },
   );
 
+  testWidgets('Dashboard charge gauge follows live readings and alerts', (
+    tester,
+  ) async {
+    final controller = BatteryController()
+      ..ready = true
+      ..onboardingCompleted = true
+      ..settingsIntroAcknowledged = true
+      ..backgroundAlertsOffered = true
+      ..showOnboardingOnLaunch = false;
+    await tester.pumpWidget(FitteryApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    final gauge = find.byKey(const ValueKey('dashboard-charge-gauge'));
+    final scheme = Theme.of(tester.element(gauge)).colorScheme;
+    expect(tester.widget<LinearProgressIndicator>(gauge).value, 0);
+    expect(find.text('Connecting…'), findsOneWidget);
+
+    for (final (level, status, alerts, color) in [
+      (0, 'Discharging', 0, scheme.onSurfaceVariant),
+      (12, 'Discharging', 2, scheme.tertiary),
+      (14, 'Charging', 6, scheme.error),
+      (52, 'Charging', 0, scheme.primary),
+      (100, 'Full', 0, scheme.onSurfaceVariant),
+    ]) {
+      controller.reading = Reading({
+        'level': level,
+        'status': status,
+        'activeAlertMask': alerts,
+      });
+      controller.notifyListeners();
+      await tester.pump();
+
+      final bar = tester.widget<LinearProgressIndicator>(gauge);
+      expect(bar.value, level / 100);
+      expect(bar.color, color);
+      expect(tester.widget<Text>(find.text('$level%')).style?.color, color);
+    }
+
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
   for (final (size, textScale) in [
     (const Size(400, 850), 1.0),
     (const Size(320, 640), 1.0),
@@ -69,7 +111,24 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('84'), findsOneWidget);
+        expect(find.text('84%'), findsOneWidget);
+        if (size.width == 400 && textScale == 1) {
+          for (final value in [
+            '4.15 V',
+            '+2350 mA',
+            '+9.75 W',
+            '32.0 °C',
+            'Monitor battery',
+          ]) {
+            expect(find.text(value).hitTestable(), findsOneWidget);
+          }
+        }
+        if (size.width == 320) {
+          expect(
+            tester.getTopLeft(find.text('Current')).dy,
+            greaterThan(tester.getTopLeft(find.text('Voltage')).dy),
+          );
+        }
         expect(find.byType(NavigationDestination), findsNWidgets(3));
         await tester.scrollUntilVisible(
           find.byKey(const ValueKey('metric-voltageMv')),
@@ -82,15 +141,15 @@ void main() {
         await tester.tap(find.text('History'));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.text('Monitor recordings'),
+          find.text('No recordings yet'),
           200,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(find.text('Monitor recordings'), findsOneWidget);
+        expect(find.text('No recordings yet'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.tap(find.text('Settings'));
         await tester.pumpAndSettle();
-        expect(find.text('Know Your Battery'), findsOneWidget);
+        expect(find.text('Alert sounds'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
         controller.dispose();

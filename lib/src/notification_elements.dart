@@ -23,9 +23,8 @@ class NotificationElementsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     key: const ValueKey('notification-elements'),
-    leading: const Icon(Icons.notifications_outlined),
-    title: const Text('Notification elements', style: TextStyle(fontSize: 14)),
-    subtitle: Text(selected.join(' · '), style: const TextStyle(fontSize: 11)),
+    title: const Text('Notification elements'),
+    subtitle: Text(selected.join(' · ')),
     trailing: const Icon(Icons.chevron_right),
     onTap: () async {
       var draft = selected.toSet();

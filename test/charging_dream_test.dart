@@ -111,7 +111,11 @@ void main() {
       ),
     );
     final toggle = find.byKey(const ValueKey('setting-chargingScreenSaver'));
-    await tester.scrollUntilVisible(toggle, 220);
+    await tester.scrollUntilVisible(
+      toggle,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(toggle);
     await tester.pumpAndSettle();

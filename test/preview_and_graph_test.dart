@@ -172,6 +172,23 @@ void main() {
       );
       await tester.pageBack();
       await tester.pumpAndSettle();
+      for (final (label, id) in [
+        ('Current', 'currentMa'),
+        ('Power', 'powerW'),
+        ('Temperature', 'temperatureC'),
+      ]) {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<FilterChip>(find.byKey(ValueKey('graph-toggle-$id')))
+              .selected,
+          isTrue,
+        );
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
       expect(find.byType(NavigationDestination), findsNWidgets(3));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

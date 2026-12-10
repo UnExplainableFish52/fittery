@@ -8,7 +8,7 @@ Fittery remains the existing Flutter app with its Kotlin battery engine and Andr
 
 `OnboardingPreferences` uses the app's existing Android SharedPreferences mechanism in a separate `onboarding` store. `onboardingCompleted` defaults to false and `showOnboardingOnLaunch` defaults to true. Both are committed together on the battery engine's worker before completion is acknowledged. Tutorial completion never replaces alarm settings or touches battery history. Skip moves to the final setup page; it does not mark the tutorial complete. The final checkbox is checked initially, and saving it unchecked enables future automatic display.
 
-Settings > View Welcome Tutorial pushes the same component from slide one, without forced reading intervals. Closing replay leaves preferences untouched; finishing returns to Settings. System back and the back control visit the previous slide; back at the first replay slide closes the tutorial.
+Settings > Replay welcome tutorial pushes the same component from slide one, without forced reading intervals. Closing replay leaves preferences untouched; finishing returns to Settings. System back and the back control visit the previous slide; back at the first replay slide closes the tutorial.
 
 On a launch tutorial, each new slide has a three-second nonblocking timer. Timers are local to the active slide, pause outside the resumed lifecycle, and are canceled on disposal. Returning to a previously visited slide does not wait again. Flutter restoration stores the current slide, viewed-slide mask, remaining intervals, and checkbox state for activity/process restoration. Rebuilds do not restart timers. Accessible navigation bypasses the interval, and a visible Skip path always reaches final setup immediately. Reduced-motion settings remove the short entry transition.
 
@@ -70,7 +70,7 @@ Created art, tooling and documentation:
 
 1. Launch an installation that has not completed the welcome tutorial. Confirm there is no dashboard flash, all illustrations appear, each first slide has a short countdown, and Skip is available.
 2. Navigate forward and back. Rotate during a countdown, then background and resume the app. Check that the timer resumes instead of resetting, visited slides do not require another wait, and all content remains scrollable with large system text.
-3. Finish with Don't show this again checked. Relaunch and confirm Dashboard opens directly. Reopen Settings > View Welcome Tutorial; there should be no waiting. Finish with the checkbox unchecked and confirm the tutorial returns on a subsequent app launch.
+3. Finish with Don't show this again checked. Relaunch and confirm Dashboard opens directly. Reopen Settings > Replay welcome tutorial; there should be no waiting. Finish with the checkbox unchecked and confirm the tutorial returns on a subsequent app launch.
 4. Continue an existing monitor recording through the tutorial and verify that history and alarms remain intact. A charger prompt or report notification should still be usable after leaving the tutorial.
 5. Choose a real local song under Alarm tone > Audio file. Check the displayed filename, three-second preview, and a real threshold alarm. Restart the app and check the same file still plays. Move/delete the original and confirm a useful preview error and default-alarm fallback. Test system tones and Silent as well.
 

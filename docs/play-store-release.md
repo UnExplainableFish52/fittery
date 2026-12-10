@@ -1,9 +1,6 @@
 # Fittery: Google Play release
 
-Current release prepared November 6, 2026: **1.2.0 (27)**, package **com.fittery.tid52**, matching Git tag **v1.2.0**. The owner confirmed that Play version code 27 is unused. See the [comprehensive first GitHub release notes](releases/v1.2.0.md) for features, changes, checksums, and verification results.
-Support/privacy contact: **sharma@saksham.info.np**.
-
-Current signed artifacts are `build/release-ready/1.2.0-build27/Fittery-1.2.0-build27.apk` and `Fittery-1.2.0-build27.aab` in the same directory. The [1.1.1 build verification](releases/1.1.1-build26.md), [1.1.0 build verification](releases/1.1.0-build25.md), [1.0.0 build verification](releases/1.0.0-build16.md), and [0.8.0 release verification](release-verification.md) remain historical records. The local 0.9.0 candidate was superseded before upload.
+Release candidate for Google Play is **1.3.0 (29)**, package **com.fittery.tid52**. The signed upload bundle is `build/release-ready/1.3.0-build29/Fittery-1.3.0-build29.aab`. The matching APK is in the same directory. Changes and checksums are in the [1.3.0 release notes](releases/v1.3.0.md).
 
 ## Release sequence
 

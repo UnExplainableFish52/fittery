@@ -49,7 +49,8 @@ class _CurrentChartState extends State<CurrentChart> {
         final frame = model.frame(range);
         final bounds = axis.update(frame);
         final current = frame.fresh ? frame.latest : null;
-        final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+        final scheme = Theme.of(context).colorScheme;
+        final muted = scheme.onSurfaceVariant;
         final plot = frame.plot;
         final selectedIndex = plot.indexWhere(
           (sample) => sample?.time == selectedTime,
@@ -61,9 +62,9 @@ class _CurrentChartState extends State<CurrentChart> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Battery current',
-              style: TextStyle(fontSize: 12, color: mint),
+              style: TextStyle(fontSize: 12, color: scheme.primary),
             ),
             const SizedBox(height: 8),
             Semantics(
@@ -77,7 +78,7 @@ class _CurrentChartState extends State<CurrentChart> {
                     fontSize: current == null ? 26 : 36,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.8,
-                    color: current == null ? muted : mint,
+                    color: current == null ? muted : scheme.primary,
                   ),
                 ),
               ),
@@ -126,7 +127,7 @@ class _CurrentChartState extends State<CurrentChart> {
                           final bar = LineChartBarData(
                             spots: spots,
                             isCurved: false,
-                            color: mint,
+                            color: scheme.primary,
                             barWidth: 1.8,
                             isStrokeCapRound: true,
                             dotData: FlDotData(
@@ -138,7 +139,7 @@ class _CurrentChartState extends State<CurrentChart> {
                               getDotPainter: (spot, percent, data, index) =>
                                   FlDotCirclePainter(
                                     radius: 4,
-                                    color: mint,
+                                    color: scheme.primary,
                                     strokeWidth: 1.5,
                                     strokeColor: Theme.of(
                                       context,
@@ -227,7 +228,9 @@ class _CurrentChartState extends State<CurrentChart> {
                                     : [
                                         VerticalLine(
                                           x: spots[selectedIndex].x,
-                                          color: mint.withValues(alpha: .3),
+                                          color: scheme.primary.withValues(
+                                            alpha: .3,
+                                          ),
                                           strokeWidth: 1,
                                           dashArray: [3, 5],
                                         ),
@@ -280,8 +283,8 @@ class _CurrentChartState extends State<CurrentChart> {
                                     final sample = plot[spot.spotIndex]!;
                                     return LineTooltipItem(
                                       '${currentLabel(sample.current)}\n${currentTimeLabel(sample.time)}',
-                                      const TextStyle(
-                                        color: mint,
+                                      TextStyle(
+                                        color: scheme.primary,
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -317,8 +320,8 @@ class _CurrentChartState extends State<CurrentChart> {
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: const BoxDecoration(
-                    color: mint,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -351,17 +354,19 @@ class _CurrentChartState extends State<CurrentChart> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         minimumSize: const Size(0, 40),
                         backgroundColor: range == option
-                            ? mint.withValues(alpha: .15)
+                            ? scheme.primary.withValues(alpha: .15)
                             : Colors.transparent,
                         side: BorderSide(
                           color: range == option
-                              ? mint
+                              ? scheme.primary
                               : muted.withValues(alpha: .35),
                         ),
                       ),
                       child: Text(
                         option.label,
-                        style: TextStyle(color: range == option ? mint : muted),
+                        style: TextStyle(
+                          color: range == option ? scheme.primary : muted,
+                        ),
                       ),
                     ),
                   ),
@@ -394,7 +399,7 @@ class _CurrentChartState extends State<CurrentChart> {
               style: TextStyle(
                 fontSize: 10,
                 height: 1.5,
-                color: model.error == null ? muted : coral,
+                color: model.error == null ? muted : scheme.error,
               ),
             ),
           ],

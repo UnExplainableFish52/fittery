@@ -77,14 +77,56 @@ class _HistoryPageState extends State<HistoryPage> {
       onRefresh: _refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
-          const SectionLabel('Monitor recordings'),
-          const Text(
-            'Temperature, power and battery use across charging and discharging. Start monitoring to create a recording.',
-            style: TextStyle(fontSize: 12, height: 1.6),
-          ),
-          const SizedBox(height: 12),
+          if (_busy) const LinearProgressIndicator(minHeight: 2),
+          if (_error ?? widget.c.historyError case final String error)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          if (widget.c.recordings.isEmpty &&
+              !_busy &&
+              _error == null &&
+              widget.c.historyError == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.history_rounded,
+                    size: 28,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _dates != null
+                        ? 'No recordings in these dates'
+                        : widget.c.monitoring
+                        ? 'Recording in progress'
+                        : 'No recordings yet',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _dates != null
+                        ? 'Choose another range or show all dates.'
+                        : widget.c.monitoring
+                        ? 'Your recording will appear here as readings are saved.'
+                        : 'Turn on Monitor battery in Dashboard to start a recording.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      height: 1.45,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -95,7 +137,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 label: Text(
                   _dates == null
                       ? 'Filter by date'
-                      : '${_dates!.start.day}/${_dates!.start.month}/${_dates!.start.year} – ${_dates!.end.day}/${_dates!.end.month}/${_dates!.end.year}',
+                      : '${MaterialLocalizations.of(context).formatCompactDate(_dates!.start)} – ${MaterialLocalizations.of(context).formatCompactDate(_dates!.end)}',
                 ),
               ),
               if (_dates != null)
@@ -110,52 +152,23 @@ class _HistoryPageState extends State<HistoryPage> {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             widget.c.flag('keepRecordings')
-                ? 'Saved on this device until you delete them.'
-                : 'Completed recordings expire 30 days after creation. Change this in Settings.',
-            style: TextStyle(
-              fontSize: 11,
-              height: 1.5,
+                ? 'Saved until you delete them.'
+                : 'Completed recordings are kept for 30 days from creation.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 18),
-          if (_busy) const LinearProgressIndicator(minHeight: 2),
-          if (_error ?? widget.c.historyError case final String error)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(error, style: const TextStyle(color: coral)),
-            ),
-          if (widget.c.recordings.isEmpty && !_busy)
-            Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.timeline_rounded, color: mint),
-                  const SizedBox(height: 12),
-                  Text(
-                    _dates == null
-                        ? 'No monitor recordings yet'
-                        : 'No recordings in these dates',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Each time you enable monitoring, Fittery saves a named recording. Charger changes stay inside it; brief connections do not fill this list.',
-                    style: TextStyle(fontSize: 12, height: 1.6),
-                  ),
-                ],
-              ),
-            ),
+          const SizedBox(height: 16),
           ...widget.c.recordings.map(
             (r) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Semantics(
                 button: true,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   onTap: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -173,9 +186,13 @@ class _HistoryPageState extends State<HistoryPage> {
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.timeline_rounded,
-                              color: mint,
+                              color: r['active'] == 1
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                               size: 20,
                             ),
                             const SizedBox(width: 10),
@@ -194,19 +211,22 @@ class _HistoryPageState extends State<HistoryPage> {
                         const SizedBox(height: 10),
                         Text(
                           '${recordingStatus(r, widget.c)} · ${durationLabel((r['endTime'] as num) - (r['startTime'] as num))} · ${r['sampleCount']} readings',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: 14),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           '${r['startLevel'] ?? '—'}% → ${r['endLevel'] ?? '—'}% · ${timeLabel(r['startTime'] as num)}',
-                          style: const TextStyle(fontSize: 11),
+                          style: const TextStyle(fontSize: 14),
                         ),
                         if ((r['gapCount'] as num? ?? 0) > 0)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
                             child: Text(
                               'Contains recording gaps',
-                              style: TextStyle(fontSize: 11, color: coral),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Theme.of(context).colorScheme.tertiary,
+                              ),
                             ),
                           ),
                       ],
@@ -428,7 +448,10 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: coral)),
+            child: Text(
+              'Delete',
+              style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+            ),
           ),
         ],
       ),
@@ -484,14 +507,17 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
             if (_loading && _data == null)
               const LinearProgressIndicator(minHeight: 2),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Text(_error!, style: const TextStyle(color: coral)),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
             if (record != null) ...[
               Text(
@@ -503,7 +529,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                 _chargingRange
                     ? '${timeLabel(widget.chargingSince!)} → ${timeLabel(widget.chargingUntil!)}'
                     : '${recordingStatus(record, widget.c)} · ${timeLabel(start!)}${record['active'] == 1 ? '' : ' → ${timeLabel(end!)}'}',
-                style: const TextStyle(fontSize: 12, height: 1.5),
+                style: const TextStyle(fontSize: 14, height: 1.5),
               ),
               if (_chargingRange) ...[
                 const SizedBox(height: 16),
@@ -525,7 +551,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                       const SizedBox(height: 8),
                       const Text(
                         'These graphs cover the saved charging portion. Readings begin when monitor mode was enabled. Open the full recording for its overall summary.',
-                        style: TextStyle(fontSize: 11, height: 1.6),
+                        style: TextStyle(fontSize: 14, height: 1.6),
                       ),
                     ],
                   ),
@@ -631,7 +657,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                       const SizedBox(height: 10),
                       const Text(
                         'Power is measured at the battery. Positive adds charge; negative uses charge. Averages and charge totals use observed, supported intervals. Temperature crossings between readings are estimates.',
-                        style: TextStyle(fontSize: 11, height: 1.6),
+                        style: TextStyle(fontSize: 14, height: 1.6),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -700,7 +726,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
               if (graphBounds!.$2 > graphBounds.$1) ...[
                 const Text(
                   'Select a time range to inspect the original measurements.',
-                  style: TextStyle(fontSize: 11),
+                  style: TextStyle(fontSize: 14),
                 ),
                 RangeSlider(
                   values: _range,
@@ -756,9 +782,13 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                             'chargeCounterMah' => 'Remaining charge · mAh',
                             _ => 'Battery · %',
                           },
-                          color: key == 'powerW' || key == 'currentMa'
-                              ? coral
-                              : mint,
+                          color: switch (key) {
+                            'powerW' => Theme.of(context).colorScheme.secondary,
+                            'voltageMv' => Theme.of(
+                              context,
+                            ).colorScheme.tertiary,
+                            _ => Theme.of(context).colorScheme.primary,
+                          },
                           transform: (v) => key == 'temperatureC' && fahrenheit
                               ? v * 1.8 + 32
                               : key == 'voltageMv'
@@ -774,7 +804,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                     const SizedBox(height: 10),
                     Text(
                       '${_data!['rangeSampleCount']} saved readings in this range. Graphs preserve peaks; zooming loads more detail. Gaps stay blank.',
-                      style: const TextStyle(fontSize: 11, height: 1.5),
+                      style: const TextStyle(fontSize: 14, height: 1.5),
                     ),
                   ],
                 ),
@@ -782,14 +812,14 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
               const SectionLabel('Charging within this recording'),
               const Text(
                 'Connections under 5 minutes with less than 5 percentage points gained are hidden from these summaries. Their measurements remain in the graphs.',
-                style: TextStyle(fontSize: 11, height: 1.6),
+                style: TextStyle(fontSize: 14, height: 1.6),
               ),
               const SizedBox(height: 12),
               if (segments.isEmpty)
                 const Panel(
                   child: Text(
                     'No substantial charging segments recorded.',
-                    style: TextStyle(fontSize: 12),
+                    style: TextStyle(fontSize: 14),
                   ),
                 ),
               for (final segment in segments)
@@ -854,7 +884,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
               const SizedBox(height: 14),
               const Text(
                 'Recording targets one sample every 3 seconds. Android may delay readings while the phone sleeps. Missed time is not reconstructed.',
-                style: TextStyle(fontSize: 11, height: 1.6),
+                style: TextStyle(fontSize: 14, height: 1.6),
               ),
             ],
           ],

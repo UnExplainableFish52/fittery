@@ -21,15 +21,23 @@ class AboutSection extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: Theme.of(context).colorScheme.surfaceContainer,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(children: children),
     );
     Widget faq(String question, String answer) => ExpansionTile(
-      title: Text(question, style: const TextStyle(fontSize: 13)),
+      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      title: Text(
+        question,
+        style: const TextStyle(
+          fontSize: 18,
+          height: 1.35,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(answer, style: const TextStyle(fontSize: 12, height: 1.7)),
+        Text(answer, style: const TextStyle(fontSize: 16, height: 1.55)),
       ],
     );
     final r = c.reading;
@@ -38,6 +46,11 @@ class AboutSection extends StatelessWidget {
       children: [
         heading('Frequently asked questions'),
         group([
+          faq(
+            'How are battery life and capacity estimated?',
+            'Time to full and estimated battery life use readings reported by your phone. The estimate can change as you use the phone or as charging slows. A dash means an estimate is unavailable.\n\n'
+                'Design capacity is the original rated capacity. Capacity is the available full-charge estimate. Both are shown in mAh. Settings → Diagnostics shows which readings and sources your phone provides.',
+          ),
           faq(
             'What is Fittery, and what is it built with?',
             'Fittery is a lightweight, free and open-source Android battery-monitoring app. It helps you understand your battery, observe charging and discharging activity, review recorded trends, and personalize important alerts. Your readings and history stay on your device.\n\nFittery is built with Flutter and Dart, with native Android integrations written in Kotlin for battery readings, background monitoring, alerts, and charging features.',
@@ -71,9 +84,8 @@ class AboutSection extends StatelessWidget {
           ),
           faq(
             'How do battery alerts, graphs, and charging history work?',
-            'Choose charging-target, low-battery, and temperature thresholds in Settings, allow notifications, and select sounds for each alert. Audible alarms use your phone’s alarm volume. Enable Background Alerts or Monitor Mode to receive them while the app is closed.\n\nGraphs show available charge level, current, power, voltage, and temperature readings over time. Monitor Mode records activity for later review; Background Alerts alone does not create recordings. Notification refresh interval changes the live monitor notification only, with choices of 1, 3, or 5 seconds. Recording remains at three-second intervals, subject to Android restrictions.'
-                '\n\n'
-                'Graphs help you review available battery measurements such as charge level, temperature, current, voltage, power, and remaining charge over time. History lets you review recorded activity, charging sessions, and saved trends.\n\nTurn on monitoring to record activity in the background. Open History or Settings → Past recordings to browse recordings by date, inspect graphs, rename recordings, or delete them. Completed recordings expire after 30 days unless you enable Keep recordings until I delete them; active recordings are protected.\n\nThe measurements available depend on your phone. Missing or unsupported readings are not evidence of a battery fault, and gaps in a graph can mean no readings were recorded during that period.',
+            'Set charge, low-battery and temperature alerts in Settings. Enable Background Alerts or Monitor battery to receive them while the app is closed. Sounds use your phone’s alarm volume.\n\n'
+                'Monitor battery records readings every three seconds when Android allows. Open History to see graphs or manage recordings. Recordings stay until you delete them by default. Turn off Keep recordings until I delete them for 30-day expiry.',
           ),
           faq(
             'Why would I use Fittery every day?',
@@ -107,18 +119,15 @@ class AboutSection extends StatelessWidget {
         heading('Developer details'),
         group([
           const ListTile(
-            leading: Icon(Icons.code_rounded),
             title: Text(developerName),
             subtitle: Text(developerCredit),
           ),
           const ListTile(
-            leading: Icon(Icons.support_agent_rounded),
             title: Text('Support & privacy'),
             subtitle: SelectableText(supportEmail),
           ),
           ListTile(
             key: const ValueKey('app-version'),
-            leading: const Icon(Icons.info_outline),
             title: const Text('App version'),
             subtitle: SelectableText(
               c.appInfo['version'] == null
@@ -134,13 +143,12 @@ class AboutSection extends StatelessWidget {
             ),
           ListTile(
             key: const ValueKey('privacy-policy'),
-            leading: const Icon(Icons.privacy_tip_outlined),
             title: const Text('Privacy policy'),
             subtitle: Text(
               privacyPolicyUrl.isEmpty
                   ? 'Read the policy · public link pending'
                   : privacyPolicyUrl,
-              style: const TextStyle(fontSize: 11),
+              style: const TextStyle(fontSize: 14),
             ),
             onTap: () => showDialog<void>(
               context: context,
@@ -149,7 +157,7 @@ class AboutSection extends StatelessWidget {
                 content: const SingleChildScrollView(
                   child: SelectableText(
                     privacyPolicyText,
-                    style: TextStyle(fontSize: 12, height: 1.6),
+                    style: TextStyle(fontSize: 14, height: 1.6),
                   ),
                 ),
                 actions: [
@@ -167,7 +175,7 @@ class AboutSection extends StatelessWidget {
             ),
           ),
           ExpansionTile(
-            title: const Text('Diagnostics', style: TextStyle(fontSize: 13)),
+            title: const Text('Diagnostics', style: TextStyle(fontSize: 16)),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -200,7 +208,7 @@ class AboutSection extends StatelessWidget {
                   'Active alert: ${r?.data['alarmActive'] ?? false}',
                   'Notifications allowed: ${c.notificationsAllowed}',
                 ].join('\n'),
-                style: const TextStyle(fontSize: 11, height: 1.7),
+                style: const TextStyle(fontSize: 14, height: 1.7),
               ),
               TextButton.icon(
                 onPressed: () async {

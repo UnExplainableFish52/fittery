@@ -151,6 +151,23 @@ class BatteryEngineTest {
         assertEquals(false, engine.settings()["chargingDashboard"])
     }
 
+    @Test fun appearanceCanBeChangedFromLegacyDarkAndRestoredAfterRestart() {
+        engine.updateSetting("theme", "Dark")
+        assertEquals("Dark", engine.settings()["theme"])
+        engine.updateSetting("theme", "Modern dark")
+        val recreated = BatteryEngine(context)
+        try { assertEquals("Modern dark", recreated.settings()["theme"]) }
+        finally { recreated.worker.shutdown(); recreated.worker.awaitTermination(10, TimeUnit.SECONDS) }
+    }
+
+    @Test fun recordingsAreKeptByDefaultAndExplicitExpirySurvivesRestart() {
+        assertEquals(true, engine.settings()["keepRecordings"])
+        engine.updateSetting("keepRecordings", false)
+        val recreated = BatteryEngine(context)
+        try { assertEquals(false, recreated.settings()["keepRecordings"]) }
+        finally { recreated.worker.shutdown(); recreated.worker.awaitTermination(10, TimeUnit.SECONDS) }
+    }
+
     @Test fun defaultChargeAndHeatAlarmsFireAtEightyAndThirtyEightButLowBatteryStaysOff() {
         val settings = engine.settings()
         assertEquals(true, settings["chargeAlert"])

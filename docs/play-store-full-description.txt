@@ -30,7 +30,7 @@ RECORD AND REVIEW WITH MONITOR MODE
 
 Turn on Monitor Mode to record charging and discharging activity, review battery trends, and keep your configured alarms active while using other apps. Browse saved recordings by date, inspect graphs and charging summaries, rename recordings, or delete them.
 
-Completed recordings expire after 30 days by default. Turn on Keep recordings until I delete them to retain them. Active recordings are protected. Background Alerts alone does not create recordings.
+Recordings stay on your device until you delete them. Turn off Keep recordings until I delete them for 30-day expiry. Active recordings are protected. Background Alerts alone does not create recordings.
 
 PERSONALIZE YOUR EXPERIENCE
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'charging_dashboard.dart';
 import 'controller.dart';
+import 'appearance.dart';
 
 /// A minimal root for Android's system-owned DreamService window.
 class ChargingDreamApp extends StatefulWidget {
@@ -31,9 +32,20 @@ class _ChargingDreamAppState extends State<ChargingDreamApp>
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData.dark(useMaterial3: true),
-    home: ChargingDashboardPage(c: widget.controller, isDream: true),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controller,
+    child: ChargingDashboardPage(c: widget.controller, isDream: true),
+    builder: (context, page) {
+      final appearance = AppAppearance.fromSetting(
+        widget.controller.settings['theme'],
+      );
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appearance.light,
+        darkTheme: appearance.dark,
+        themeMode: appearance.mode,
+        home: page,
+      );
+    },
   );
 }

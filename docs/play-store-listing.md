@@ -32,7 +32,7 @@ Set charging-target, low-battery, and temperature alerts with your preferred ala
 • System, dark, and AMOLED themes, plus temperature and voltage units
 • No ads, accounts, analytics, or tracking SDKs
 
-Your readings stay on your device. Monitor recordings save charging and discharging measurements locally. Completed recordings expire 30 days after creation by default; you can keep them until manual deletion, browse by date, and clear recordings in Settings.
+Your readings stay on your device. Monitor recordings save charging and discharging measurements locally. Recordings are kept by default. Browse by date, delete recordings, or enable 30-day expiry in Settings.
 
 Some readings, including cycle count and capacity, depend on your device and may be unavailable. Battery-health percentages and time remaining are estimates. Power is measured at the battery and can differ from charger wattage. Charging-target alerts remind you to unplug; they cannot stop charging. Android and manufacturer background restrictions can interrupt monitoring.
 

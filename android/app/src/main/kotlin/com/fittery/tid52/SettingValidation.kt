@@ -3,7 +3,7 @@ package com.fittery.tid52
 /** Validate at the native boundary, including bulk updates, before any write. */
 object SettingValidation {
     private val booleans = setOf("fahrenheit", "millivolts", "dualCell", "chargeAlert", "lowAlert", "heatAlert", "sound", "lockScreen", "networkEnabled", "keepRecordings", "chargingDashboard", "chargingScreenSaver")
-    private val choices = mapOf("theme" to setOf("System default", "Dark", "AMOLED Black"), "currentUnit" to setOf("Auto", "µA", "mA"), "currentPolarity" to setOf("Auto", "Standard", "Inverted"), "notificationFormat" to setOf("All metrics", "Current", "Power", "Temperature", "Time remaining"))
+    private val choices = mapOf("theme" to setOf("Modern dark", "System default", "Dark", "AMOLED Black"), "currentUnit" to setOf("Auto", "µA", "mA"), "currentPolarity" to setOf("Auto", "Standard", "Inverted"), "notificationFormat" to setOf("All metrics", "Current", "Power", "Temperature", "Time remaining"))
     fun check(key: String, value: Any?, allowTone: Boolean): Any? {
         if (key == "notificationElements") {
             require(NotificationElements.valid(value)) { "Choose All metrics or one to three distinct notification elements" }

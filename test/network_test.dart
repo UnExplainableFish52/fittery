@@ -193,67 +193,78 @@ void main() {
   );
 
   for (final width in [320.0, 400.0]) {
-    testWidgets(
-      'Dashboard cards and miscellaneous information fit at width $width',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 740);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final c = BatteryController()
-          ..ready = true
-          ..reading = Reading({'level': 80, 'status': 'Discharging'})
-          ..settings['networkEnabled'] = true
-          ..network = Reading({
-            'downloadBytesPerSecond': 12500000,
-            'uploadBytesPerSecond': 1250,
-            'combinedBytesPerSecond': 12501250,
-            'connectionType': 'Wi-Fi',
-            'wifi': true,
-            'connected': true,
-            'internetValidated': true,
-            'frequencyMhz': 5180,
-            'wifiBand': '5 GHz',
-          })
-          ..deviceInfo = Reading({
-            'model': 'Test phone',
-            'totalRamBytes': 8589934592,
-          });
-        await tester.pumpWidget(
-          FitteryApp(
-            controller: c
-              ..ready = true
-              ..onboardingCompleted = true
-              ..showOnboardingOnLaunch = false,
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('Dashboard'), findsOneWidget);
-        expect(find.text('Details'), findsNothing);
-        await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('network-enabled')),
-          400,
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('Download'), findsOneWidget);
-        expect(find.text('Upload'), findsOneWidget);
-        expect(find.text('100.00 Mbps'), findsOneWidget);
-        expect(find.text('10.0 Kbps'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.scrollUntilVisible(find.text('Miscellaneous'), 250);
-        await tester.pumpAndSettle();
-        expect(find.text('Miscellaneous'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Hidden by Android'), 250);
-        await tester.pumpAndSettle();
-        expect(find.text('Hidden by Android'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.scrollUntilVisible(find.text('8.0 GiB'), 250);
-        await tester.pumpAndSettle();
-        expect(find.text('8.0 GiB'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-        c.dispose();
-      },
-    );
+    testWidgets('Network readings and device information fit at width $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final c = BatteryController()
+        ..ready = true
+        ..reading = Reading({'level': 80, 'status': 'Discharging'})
+        ..settings['networkEnabled'] = true
+        ..network = Reading({
+          'downloadBytesPerSecond': 12500000,
+          'uploadBytesPerSecond': 1250,
+          'combinedBytesPerSecond': 12501250,
+          'connectionType': 'Wi-Fi',
+          'wifi': true,
+          'connected': true,
+          'internetValidated': true,
+          'frequencyMhz': 5180,
+          'wifiBand': '5 GHz',
+        })
+        ..deviceInfo = Reading({
+          'model': 'Test phone',
+          'totalRamBytes': 8589934592,
+        });
+      await tester.pumpWidget(
+        FitteryApp(
+          controller: c
+            ..ready = true
+            ..onboardingCompleted = true
+            ..showOnboardingOnLaunch = false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Dashboard'), findsOneWidget);
+      expect(find.text('Details'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('network-enabled')),
+        400,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('Upload'), findsOneWidget);
+      expect(find.text('100.00 Mbps'), findsOneWidget);
+      expect(find.text('10.0 Kbps'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      c.settings['networkEnabled'] = false;
+      c.notifyListeners();
+      await tester.pumpAndSettle();
+      expect(find.text('Download'), findsNothing);
+      expect(find.text('Upload'), findsNothing);
+      expect(
+        find.text('Turn on to see live traffic while Dashboard is open.'),
+        findsOneWidget,
+      );
+      c.settings['networkEnabled'] = true;
+      c.notifyListeners();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Network information'), 250);
+      await tester.pumpAndSettle();
+      expect(find.text('Network information'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Hidden by Android'), 250);
+      await tester.pumpAndSettle();
+      expect(find.text('Hidden by Android'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.text('8.0 GiB'), 250);
+      await tester.pumpAndSettle();
+      expect(find.text('8.0 GiB'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    });
   }
 }

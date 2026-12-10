@@ -57,7 +57,7 @@ String memorySize(num? bytes) => bytes == null || bytes <= 0
     : '${(bytes / 1073741824).toStringAsFixed(1)} GiB';
 
 const defaults = <String, dynamic>{
-  'theme': 'Dark',
+  'theme': 'Modern dark',
   'fahrenheit': false,
   'millivolts': false,
   'dualCell': false,
@@ -77,5 +77,5 @@ const defaults = <String, dynamic>{
   'networkEnabled': false,
   'chargingDashboard': true,
   'chargingScreenSaver': false,
-  'keepRecordings': false,
+  'keepRecordings': true,
 };

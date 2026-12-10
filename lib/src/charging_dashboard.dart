@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'controller.dart';
+import 'appearance.dart';
 import 'charging_estimate.dart';
 import 'models.dart';
 
@@ -22,33 +23,57 @@ class ChargingDashboardEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
-    builder: (context, _) => OutlinedButton.icon(
-      key: const ValueKey('open-charging-dashboard'),
-      onPressed:
-          c.flag('chargingDashboard') &&
-              c.reading?.plugged == true &&
-              !c.chargingDashboardVisible
+    builder: (context, _) {
+      final plugged = c.reading?.plugged == true;
+      final open =
+          c.flag('chargingDashboard') && plugged && !c.chargingDashboardVisible
           ? () => showChargingDashboard(context, c)
-          : null,
-      icon: const Icon(Icons.battery_charging_full_rounded),
-      label: Text(
-        compact
-            ? 'Fullscreen Dashboard'
-            : c.reading?.plugged == true
-            ? 'Open charging dashboard'
-            : 'Connect a charger to open dashboard',
-        textAlign: TextAlign.center,
-      ),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: .38),
+          : null;
+      const key = ValueKey('open-charging-dashboard');
+      if (compact) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextButton.icon(
+              key: key,
+              onPressed: open,
+              icon: const Icon(Icons.fullscreen_rounded),
+              label: const Text('Fullscreen dashboard'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            ),
+            if (!plugged)
+              Text(
+                'Connect a charger to open.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        );
+      }
+      return OutlinedButton.icon(
+        key: key,
+        onPressed: open,
+        icon: const Icon(Icons.battery_charging_full_rounded),
+        label: Text(
+          plugged
+              ? 'Open charging dashboard'
+              : 'Connect a charger to open dashboard',
+          textAlign: TextAlign.center,
         ),
-        textStyle: const TextStyle(fontSize: 13, height: 1.3),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    ),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: .38),
+          ),
+          textStyle: const TextStyle(fontSize: 13, height: 1.3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -64,7 +89,10 @@ Future<void> showChargingDashboard(
   c.setChargingDashboardVisible(true);
   try {
     // Warm the display-sized image without delaying navigation on decoding.
-    unawaited(precacheImage(_cosmicImage(context), context));
+    if (AppAppearance.fromSetting(c.settings['theme']) ==
+        AppAppearance.classic) {
+      unawaited(precacheImage(_cosmicImage(context), context));
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         settings: const RouteSettings(name: '/charging-dashboard'),
@@ -176,6 +204,8 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
     if (!mounted) return;
     final level = widget.c.reading?.number('level');
     final animate =
+        AppAppearance.fromSetting(widget.c.settings['theme']) ==
+            AppAppearance.classic &&
         _active &&
         !_closing &&
         TickerMode.valuesOf(context).enabled &&
@@ -320,16 +350,26 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
         'Battery temperature',
       ),
     ];
-    const scheme = ColorScheme.dark(
+    const classicScheme = ColorScheme.dark(
       primary: _teal,
       surface: Color(0xFF03131D),
       onSurface: Color(0xFFF1F7FF),
       onSurfaceVariant: _muted,
     );
+    final version =
+        'v${r?.data['appVersion'] ?? c.appInfo['version'] ?? '—'} · build ${r?.data['appBuild'] ?? c.appInfo['build'] ?? '—'}';
+    final appearance = AppAppearance.fromSetting(c.settings['theme']);
+    final classic = appearance == AppAppearance.classic;
+    final theme = classic
+        ? appearance.dark.copyWith(colorScheme: classicScheme)
+        : Theme.of(context);
+    final scheme = theme.colorScheme;
     return Theme(
-      data: ThemeData.dark(useMaterial3: true).copyWith(colorScheme: scheme),
+      data: theme,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: scheme.brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         child: PopScope(
           canPop: _canPop,
           onPopInvokedWithResult: (didPop, _) {
@@ -342,9 +382,40 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
               builder: (context, viewport) {
                 final textScale =
                     MediaQuery.textScalerOf(context).scale(16) / 16;
-                if (viewport.maxHeight >= viewport.maxWidth * (2048 / 1152) &&
+                final portraitArtworkFits =
+                    viewport.maxHeight >= viewport.maxWidth * (2048 / 1152) &&
                     viewport.maxWidth >= 300 &&
-                    textScale <= 1.25) {
+                    textScale <= 1.25;
+                if (!classic) {
+                  return _ChargingReadout(
+                    reading: r,
+                    level: validLevel,
+                    stats: stats,
+                    version: version,
+                    error: _error ?? c.error,
+                    onClose: _close,
+                    dismiss: portraitArtworkFits
+                        ? _CosmicDismiss(
+                            onClose: _close,
+                            child: Container(
+                              alignment: Alignment.center,
+                              constraints: const BoxConstraints(minHeight: 56),
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                'Swipe up to dismiss',
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          )
+                        : _dismissSlider(context),
+                  );
+                }
+                if (portraitArtworkFits) {
                   return _CosmicDashboard(
                     viewport: Size(viewport.maxWidth, viewport.maxHeight),
                     reading: r,
@@ -353,8 +424,7 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                     estimate: _estimate,
                     animation: _orbit,
                     dual: dual,
-                    version:
-                        'v${r?.data['appVersion'] ?? c.appInfo['version'] ?? '—'} · build ${r?.data['appBuild'] ?? c.appInfo['build'] ?? '—'}',
+                    version: version,
                     error: _error ?? c.error,
                     onClose: _close,
                   );
@@ -522,7 +592,7 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                                 _dismissSlider(context),
                                 const SizedBox(height: 7),
                                 Text(
-                                  'v${r?.data['appVersion'] ?? c.appInfo['version'] ?? '—'} · build ${r?.data['appBuild'] ?? c.appInfo['build'] ?? '—'}',
+                                  version,
                                   key: const ValueKey(
                                     'charging-dashboard-version',
                                   ),
@@ -635,12 +705,12 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
             child: Container(
               constraints: const BoxConstraints(minHeight: 56),
               decoration: ShapeDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xF0122330), Color(0xF00A101E)],
-                ),
+                color: Theme.of(context).colorScheme.surfaceContainer,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(32),
-                  side: BorderSide(color: _cyan.withValues(alpha: .55)),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
               ),
               child: Stack(
@@ -651,8 +721,8 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                     child: Center(
                       child: Text(
                         _closing ? 'Closing…' : 'Slide to dismiss',
-                        style: const TextStyle(
-                          color: Color(0xFFCDDFE2),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 13,
                         ),
                       ),
@@ -667,18 +737,18 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                       margin: const EdgeInsets.all(4),
                       width: 48,
                       height: 48,
-                      decoration: const ShapeDecoration(
-                        gradient: LinearGradient(colors: [_cyan, _teal]),
-                        shape: CircleBorder(),
+                      decoration: ShapeDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        shape: const CircleBorder(),
                       ),
                       child: AnimatedRotation(
                         turns: _slide * .25,
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : const Duration(milliseconds: 180),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_forward_rounded,
-                          color: Color(0xFF07151F),
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       ),
                     ),
@@ -691,6 +761,206 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
       );
     },
   );
+}
+
+class _ChargingReadout extends StatelessWidget {
+  const _ChargingReadout({
+    required this.reading,
+    required this.level,
+    required this.stats,
+    required this.version,
+    required this.error,
+    required this.onClose,
+    required this.dismiss,
+  });
+  final Reading? reading;
+  final int? level;
+  final List<(IconData, String, String, String)> stats;
+  final String version;
+  final String? error;
+  final VoidCallback onClose;
+  final Widget dismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final accent = reading?.charging == true
+        ? scheme.primary
+        : scheme.onSurfaceVariant;
+    final status = reading?.text('status') ?? 'Unavailable';
+    final source = reading?.text('source', '') ?? '';
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Charging dashboard',
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close charging dashboard',
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, bounds) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: bounds.maxHeight,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: 16),
+                            _DashboardClock(),
+                            const SizedBox(height: 12),
+                            Semantics(
+                              label: level == null
+                                  ? 'Battery percentage unavailable'
+                                  : 'Battery $level percent',
+                              value: status,
+                              excludeSemantics: true,
+                              child: Text(
+                                level == null ? '—' : '$level%',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: accent,
+                                  fontSize: 64,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -2,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              [
+                                status,
+                                if (source.isNotEmpty) source,
+                              ].join(' · '),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 16, color: accent),
+                            ),
+                            const SizedBox(height: 20),
+                            ExcludeSemantics(
+                              child: LinearProgressIndicator(
+                                value: (level ?? 0) / 100,
+                                minHeight: 6,
+                                color: accent,
+                                backgroundColor: scheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(3),
+                                stopIndicatorRadius: 0,
+                                trackGap: 0,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Column(
+                                  children: [
+                                    for (final (i, stat) in stats.indexed) ...[
+                                      if (i > 0)
+                                        Divider(
+                                          height: 1,
+                                          color: scheme.outlineVariant,
+                                        ),
+                                      Tooltip(
+                                        message: stat.$4,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  stat.$2,
+                                                  style: TextStyle(
+                                                    color:
+                                                        scheme.onSurfaceVariant,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Flexible(
+                                                child: Text(
+                                                  stat.$3,
+                                                  textAlign: TextAlign.end,
+                                                  style: const TextStyle(
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontFeatures: [
+                                                      FontFeature.tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            _ConnectionCaption(reading: reading),
+                            if (error != null)
+                              Text(
+                                error!,
+                                style: TextStyle(color: scheme.error),
+                              ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Text(
+                                version,
+                                key: const ValueKey(
+                                  'charging-dashboard-version',
+                                ),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                dismiss,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 const _teal = Color(0xFF5CF2CE);
@@ -1125,7 +1395,11 @@ class _CosmicDashboard extends StatelessWidget {
 }
 
 class _CosmicDismiss extends StatefulWidget {
-  const _CosmicDismiss({required this.onClose});
+  const _CosmicDismiss({
+    required this.onClose,
+    this.child = const SizedBox.expand(),
+  });
+  final Widget child;
   final Future<void> Function() onClose;
 
   @override
@@ -1159,7 +1433,7 @@ class _CosmicDismissState extends State<_CosmicDismiss> {
         _distance = Offset.zero;
       },
       onPanCancel: () => _distance = Offset.zero,
-      child: const SizedBox.expand(),
+      child: widget.child,
     ),
   );
 }
@@ -1418,7 +1692,11 @@ class _ConnectionCaption extends StatelessWidget {
       label,
       key: const ValueKey('charging-dashboard-connected'),
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 11, height: 1.3, color: _muted),
+      style: TextStyle(
+        fontSize: 14,
+        height: 1.4,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     );
   }
 }

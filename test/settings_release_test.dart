@@ -134,7 +134,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byKey(const ValueKey('background-alerts-settings')));
+    final alerts = find.byKey(const ValueKey('background-alerts-settings'));
+    await tester.scrollUntilVisible(
+      alerts,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(alerts);
     await tester.pumpAndSettle();
     expect(c.backgroundAlertsEnabled, isTrue);
     expect(

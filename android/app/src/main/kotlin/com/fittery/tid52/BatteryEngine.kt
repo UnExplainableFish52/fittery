@@ -127,7 +127,8 @@ class BatteryEngine internal constructor(private val context: Context) {
         val json = JSONObject(prefs.getString("values", "{}") ?: "{}")
         val saved = json.keys().asSequence().associateWith { key -> json.get(key).let { if (it == JSONObject.NULL) null else if (it is org.json.JSONArray) (0 until it.length()).map { index -> it.get(index) } else it } }
         return AlertTone.migrate(mapOf("chargeAlert" to true, "chargeLimit" to 80, "heatAlert" to true, "heatLimit" to 38,
-            "heatReminderMinutes" to 5, "lowAlert" to false, "lowLimit" to 20, "chargingDashboard" to release.dashboardDefault, "chargingScreenSaver" to false) + saved)
+            "heatReminderMinutes" to 5, "lowAlert" to false, "lowLimit" to 20, "keepRecordings" to true,
+            "chargingDashboard" to release.dashboardDefault, "chargingScreenSaver" to false) + saved)
     }
     fun updateSetting(key: String, value: Any?) {
         val checked = SettingValidation.check(key, value, allowTone = false)
@@ -147,7 +148,7 @@ class BatteryEngine internal constructor(private val context: Context) {
         if (values["heatAlert"] != true) clearTemperatureSnooze()
         alertMask = BatteryMath.rearmForSettings(alertMask, previous, values, changedKey)
         prefs.edit().putString("values", JSONObject(values).toString()).putInt("alertMask", alertMask).apply()
-        if (previous["keepRecordings"] != values["keepRecordings"]) worker.execute { monitorStore.cleanup(values["keepRecordings"] == true, force = true) }
+        if (previous["keepRecordings"] != values["keepRecordings"]) worker.execute { monitorStore.cleanup(values["keepRecordings"] != false, force = true) }
         if (AlertTone.entries.any { tone -> listOf("Uri", "Source").any { previous["${tone.key}Tone$it"] != values["${tone.key}Tone$it"] } } || (previous["sound"] != false) != (values["sound"] != false)) Alerts.existing()?.stopPreview()
         seedSnapshotIfNeeded()
         sample(false)

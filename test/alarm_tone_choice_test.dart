@@ -36,10 +36,17 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(ValueKey('alarm-tone-$event')),
         200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.ensureVisible(find.byKey(ValueKey('alarm-tone-$event')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey('alarm-tone-$event')));
+      await tester.tap(
+        find.byTooltip(
+          event == 'heat'
+              ? 'Edit Battery temperature sound'
+              : 'Edit Low battery sound',
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('alarm-tone-file')));
       await tester.pumpAndSettle();
@@ -68,7 +75,11 @@ void main() {
         ),
       );
       final choice = find.byKey(const ValueKey('alarm-tone-charge'));
-      await tester.scrollUntilVisible(choice, 150);
+      await tester.scrollUntilVisible(
+        choice,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(choice);
       await tester.pumpAndSettle();

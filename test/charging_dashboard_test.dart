@@ -291,7 +291,7 @@ void main() {
   testWidgets(
     'Live percentage controls both neon fill and its moving highlight',
     (tester) async {
-      final c = controller();
+      final c = controller()..settings['theme'] = 'Dark';
       await tester.pumpWidget(harness(c));
       await open(tester);
       for (final level in [0, 25, 50, 75, 100]) {
@@ -432,7 +432,7 @@ void main() {
   testWidgets('Animation pauses in background and honors reduced motion', (
     tester,
   ) async {
-    final c = controller();
+    final c = controller()..settings['theme'] = 'Dark';
     await tester.pumpWidget(harness(c));
     await open(tester);
     final ring = tester.widget<CustomPaint>(
@@ -501,7 +501,11 @@ void main() {
       ),
     );
     final toggle = find.byKey(const ValueKey('setting-chargingDashboard'));
-    await tester.scrollUntilVisible(toggle, 250);
+    await tester.scrollUntilVisible(
+      toggle,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(toggle);
     await tester.pumpAndSettle();
     await tester.tap(toggle);
@@ -523,7 +527,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPadding);
-      final c = controller();
+      final c = controller()..settings['theme'] = 'Dark';
       await tester.pumpWidget(harness(c, reducedMotion: true));
       await open(tester);
       expect(
@@ -583,7 +587,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final c = controller();
+      final c = controller()..settings['theme'] = 'Dark';
       await tester.pumpWidget(harness(c, reducedMotion: true));
       await open(tester);
       for (final level in [0, 25, 72, 100]) {
