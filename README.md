@@ -4,10 +4,10 @@
   <img src="store-assets/app-icon-512.png" alt="Fittery app logo" width="112" height="112">
 </a>
 
-<h1>Fittery Premium</h1>
+<h1>Fittery: Battery Monitor Pro</h1>
 
 <p><strong>Know your battery.</strong></p>
-<p>Pro battery monitoring with live readings, local history, and charging alerts you control.</p>
+<p>Live readings, local history, and charging alerts you control.</p>
 
 <a href="https://play.google.com/store/apps/details?id=com.fittery.tid52">
   <img src="docs/assets/google-play-badge.png" alt="Get Fittery on Google Play" width="200">
