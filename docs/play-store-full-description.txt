@@ -30,7 +30,7 @@ RECORD AND REVIEW WITH MONITOR MODE
 
 Turn on Monitor Mode to record charging and discharging activity, review battery trends, and keep your configured alarms active while using other apps. Browse saved recordings by date, inspect graphs and charging summaries, rename recordings, or delete them.
 
-Recordings stay on your device until you delete them. Turn off Keep recordings until I delete them for 30-day expiry. Active recordings are protected. Background Alerts alone does not create recordings.
+New installations of v1.3.0 and later keep recordings until you delete them by default. Turn off Keep recordings until I delete them for 30-day expiry. Active recordings are protected. Background Alerts alone does not create recordings.
 
 PERSONALIZE YOUR EXPERIENCE
 
@@ -38,7 +38,7 @@ Explore Settings to adjust alert thresholds, sounds, dashboard options, notifica
 
 PRIVATE BY DESIGN
 
-Your readings, recordings, preferences, and selected audio references stay on your device. The release app does not request Internet permission. Optional website and email links open external applications.
+Your readings, recordings, preferences, and selected audio references stay on your device. The release app does not request Internet permission. Website links open in your browser. You can email support using your own email app.
 
 PLEASE NOTE
 

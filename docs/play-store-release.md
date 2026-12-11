@@ -1,20 +1,13 @@
 # Fittery: Google Play release
 
-Release candidate for Google Play is **1.3.0 (29)**, package **com.fittery.tid52**. The signed upload bundle is `build/release-ready/1.3.0-build29/Fittery-1.3.0-build29.aab`. The matching APK is in the same directory. Changes and checksums are in the [1.3.0 release notes](releases/v1.3.0.md).
+Fittery is published on [Google Play](https://play.google.com/store/apps/details?id=com.fittery.tid52) as package `com.fittery.tid52`. The developer confirmed that Play production is running **1.3.2 (build 31)**. The public source repository documents [1.3.0 (build 29)](releases/v1.3.0.md). Check Production and Publishing overview in Play Console for rollout coverage and pending changes. The public listing's release notes alone do not identify the installed version code.
 
-## Release sequence
+## Production update checks
 
-1. Finish the local checks and phone verification below.
-2. Back up the upload key and its passwords, then upload the signed AAB to **Internal testing**. Enable Play App Signing with a Google-generated app signing key. Verify installation, notifications, and updates from Play.
-3. Complete app setup, publish the final public privacy policy, add the store assets, and complete the content/permission declarations.
-4. Release to **Closed testing**. This personal account was created after November 13, 2023, so at least **12 testers must remain opted in continuously for the preceding 14 days** when applying for production access. Recruit a few additional testers to allow for opt-outs. Internal testing does not satisfy this requirement.
-5. Collect actual use and feedback, fix issues with increasing version codes, and review the Play pre-launch report. Keep a dated record of devices, scenarios, issues, and fixes.
-6. Apply for production access with an honest account of the closed test and resulting changes. Google reviews this application; completing the minimum test does not itself grant production access.
-7. After approval and successful final checks, submit the production release for review.
-
-Testers on the internal track must opt out before joining the closed track. Choose the closed-test country availability before inviting testers and send the opt-in URL; unpublished test apps are not discoverable through normal Play search.
-
-Sources: [personal-account testing](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), [test tracks](https://support.google.com/googleplay/android-developer/answer/9845334?hl=en).
+1. Verify the signed artifact for the target version, including its manifest, backup rules, and bundled dependencies.
+2. Test the intended Play build on a phone. Review recording retention and deletion, notifications, and upgrades with existing preferences.
+3. Review the store copy, screenshots, public and in-app privacy policies, and Play Console declarations against the active releases.
+4. Review the pre-launch report and confirm the intended track and rollout before submitting any new release.
 
 ## Signing and build
 
@@ -63,8 +56,8 @@ The upload-signed APK and Play-signed installation cannot replace the current de
 | App identity | Fittery; Android application; suggested category Tools; support email above. Confirm the final public developer identity in Console. |
 | App access | No account or login; reviewers can use the app without credentials. |
 | Ads | No ads. |
-| Privacy policy | Use `https://saksham.info.np/fittery-privacy.html`. The page was reachable, but its current text still describes release behavior as unverified. Replace it with the prepared `docs/fittery-privacy.html` or equivalent final content before closed testing. |
-| Data safety | The audited release processes readings locally and has no Internet permission, analytics, advertising, or tracking SDK. The expected response is no collection/sharing by the app. Review the form against the exact uploaded bundle and all active versions; external browser and voluntary email interactions are described separately in the policy. |
+| Privacy policy | Use `https://saksham.info.np/fittery-privacy.html`. Apply the verified policy content to the existing site template and set the effective date when it goes live. Check that the URL opens without signing in. |
+| Data safety | The audited release processes readings locally and has no Internet permission, analytics, advertising, or tracking SDK. The public label declares no data collected or shared. On-device processing supports that declaration. Check all active bundles against the [Data safety form guidance](https://support.google.com/googleplay/android-developer/answer/10787469), including whether any feature sends app data to an external service. The browser and voluntary support workflows are disclosed in the privacy policy. |
 | Foreground service | Declare `specialUse` for user-enabled battery recording and threshold alerts. A clear description and demonstration video are needed; draft below. Approval is subject to Google's review. |
 | Health apps | Battery health refers to the phone battery, not human health. Complete the declaration indicating no human-health features. |
 | Other app-content forms | Complete the content-rating questionnaire, target-audience selection, financial-features declaration and any other forms Console presents, using the actual app behavior. Do not guess a target audience on the user's behalf. |
@@ -76,7 +69,7 @@ Sources: [user data and privacy](https://support.google.com/googleplay/android-d
 
 ## Foreground-service declaration draft
 
-**Feature:** The user explicitly enables Background monitoring to keep recording battery measurements and to receive charging-target, low-battery and temperature alerts while Fittery is closed. A persistent battery-monitoring notification shows the service is running. The user can stop it in the app or through the notification. There is no automatic boot startup.
+**Feature:** Users can enable Monitor Mode to record battery measurements, Background Alerts to receive threshold alerts without recording, or both. A foreground-service notification shows the active feature and offers a stop control. Android can restore previously enabled features after reboot or an app update.
 
 **Why immediate and continuous:** Delaying or interrupting the service can miss a charging threshold or temperature warning and create gaps in the battery history the user asked to record. This is continuous battery monitoring, rather than a deferrable upload or network synchronization. The service targets samples every 3 seconds in the background and responds to Android battery broadcasts. It takes no wake lock; device power restrictions can still defer work.
 
@@ -95,9 +88,9 @@ Use the Play-installed release for final acceptance. A local `flutter run --prof
 | Background service | Enable monitoring, leave and lock the phone for 15–30 minutes, then check notification, alert behavior and observed History. Stop via notification and verify monitoring stops. Repeat with the OEM's normal battery settings. |
 | Power and memory | Compare foreground Dashboard, Current graph, background monitoring and monitoring-off behavior. Report heat, unexpected drain or sustained lag. Use profile-mode DevTools traces if feedback identifies slow frames; do not claim a battery-drain number without measurement. |
 | Persistence and recovery | Change units/threshold/theme, reopen and confirm persistence. Confirm history retention, empty-state behavior, clear-history confirmation and recovery after the app is stopped. No invented records. |
-| Distribution | Install from the intended Play track, confirm displayed version 1.1.1 (26), and verify the update retains preferences and history. |
+| Distribution | Install from the intended Play track, confirm that the version and build match the intended Console release, and verify the update retains preferences and history. |
 
-Automated tests cover sensor normalization, sampling cadence, stale-response ordering, alert rules, history persistence/retention, bounded six-hour chart data, view/lifecycle cancellation, narrow screens and enlarged-text layouts. They do not establish real-device battery drain, OEM reliability, visual approval, Play policy approval, or completion of the required closed test.
+Automated tests cover sensor normalization, sampling cadence, stale-response ordering, alert rules, history persistence/retention, bounded six-hour chart data, view/lifecycle cancellation, narrow screens and enlarged-text layouts. They do not establish real-device battery drain, OEM reliability, visual approval, Play policy approval, or production rollout status.
 
 ## Persistent monitoring update
 

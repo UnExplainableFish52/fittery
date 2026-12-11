@@ -32,7 +32,7 @@ Set charging-target, low-battery, and temperature alerts with your preferred ala
 • System, dark, and AMOLED themes, plus temperature and voltage units
 • No ads, accounts, analytics, or tracking SDKs
 
-Your readings stay on your device. Monitor recordings save charging and discharging measurements locally. Recordings are kept by default. Browse by date, delete recordings, or enable 30-day expiry in Settings.
+Your readings stay on your device. Monitor recordings save charging and discharging measurements locally. Browse by date, delete completed recordings, or choose whether to keep them or use 30-day expiry. New installations of v1.3.0 and later keep recordings until you delete them by default.
 
 Some readings, including cycle count and capacity, depend on your device and may be unavailable. Battery-health percentages and time remaining are estimates. Power is measured at the battery and can differ from charger wattage. Charging-target alerts remind you to unplug; they cannot stop charging. Android and manufacturer background restrictions can interrupt monitoring.
 
@@ -61,4 +61,4 @@ Initial Google Play test release of Fittery, with live battery readings, interac
 
 See `../store-assets/README.md` for verified dimensions, file formats, alternative text and regeneration instructions.
 
-Publish the final privacy-policy page before submitting this listing for closed testing. Target audience and content-rating answers must be selected in Console; this draft does not choose those settings.
+The public full description previously applied the ten-session and 72-hour cache limits to all history. Use the recording-retention wording above for production. Verify the linked public privacy policy and review the current Data safety and foreground-service declarations in Play Console.
