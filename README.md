@@ -18,14 +18,14 @@
 </div>
 
 <p align="center">
+  <a href="docs/assets/screenshots/fullscreen-charging-dashboard.png"><img src="docs/assets/screenshots/fullscreen-charging-dashboard.png" width="30%" alt="Promotional artwork for the fullscreen charging dashboard"></a>
   <a href="docs/assets/screenshots/live-battery-stats.png"><img src="docs/assets/screenshots/live-battery-stats.png" width="30%" alt="Live battery stats for voltage, current, power, and temperature"></a>
-  <a href="docs/assets/screenshots/custom-battery-alerts.png"><img src="docs/assets/screenshots/custom-battery-alerts.png" width="30%" alt="Charging-target, low-battery, and temperature alerts with custom sounds"></a>
-  <a href="docs/assets/screenshots/battery-graphs.png"><img src="docs/assets/screenshots/battery-graphs.png" width="30%" alt="Interactive temperature and battery power graphs over time"></a>
+  <a href="docs/assets/screenshots/local-monitor-history.png"><img src="docs/assets/screenshots/local-monitor-history.png" width="30%" alt="Monitoring history stored on the phone, with no ads or tracking"></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/screenshots/local-monitor-history.png"><img src="docs/assets/screenshots/local-monitor-history.png" width="30%" alt="Monitoring history stored on the phone, with no ads or tracking"></a>
-  <a href="docs/assets/screenshots/fullscreen-charging-dashboard.png"><img src="docs/assets/screenshots/fullscreen-charging-dashboard.png" width="30%" alt="Promotional artwork for the fullscreen charging dashboard"></a>
+  <a href="docs/assets/screenshots/battery-graphs.png"><img src="docs/assets/screenshots/battery-graphs.png" width="30%" alt="Interactive temperature and battery power graphs over time"></a>
+  <a href="docs/assets/screenshots/custom-battery-alerts.png"><img src="docs/assets/screenshots/custom-battery-alerts.png" width="30%" alt="Charging-target, low-battery, and temperature alerts with custom sounds"></a>
 </p>
 
 Fittery helps you see what your phone's battery is doing while you use it and charge it. Check live readings, save a monitoring session, or set an alert for when it's time to unplug. Fittery keeps recordings on your device and has no analytics or Internet permission in release builds. See the [public privacy policy](https://saksham.info.np/fittery-privacy.html).
