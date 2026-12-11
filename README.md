@@ -4,28 +4,29 @@
   <img src="store-assets/app-icon-512.png" alt="Fittery app logo" width="112" height="112">
 </a>
 
-<h1>Fittery</h1>
+<h1>Fittery Premium</h1>
 
 <p><strong>Know your battery.</strong></p>
-<p>Live readings, local history, and charging alerts you control.</p>
+<p>Pro battery monitoring with live readings, local history, and charging alerts you control.</p>
 
 <a href="https://play.google.com/store/apps/details?id=com.fittery.tid52">
   <img src="docs/assets/google-play-badge.png" alt="Get Fittery on Google Play" width="200">
 </a>
 
-<p>Android 7.0+ &nbsp;·&nbsp; No ads &nbsp;·&nbsp; No accounts &nbsp;·&nbsp; Open source</p>
+<p>Android 7.0+ &nbsp;·&nbsp; Free &nbsp;·&nbsp; No ads &nbsp;·&nbsp; No accounts &nbsp;·&nbsp; Open source</p>
 
 </div>
 
+[![Fittery — Know Your Battery. Custom alerts, live monitoring, battery graphs, local and open source, with a glowing blue and green battery.](docs/assets/fittery-banner-1024x500.png)](https://play.google.com/store/apps/details?id=com.fittery.tid52)
+
 <p align="center">
-  <a href="docs/assets/screenshots/fullscreen-charging-dashboard.png"><img src="docs/assets/screenshots/fullscreen-charging-dashboard.png" width="30%" alt="Promotional artwork for the fullscreen charging dashboard"></a>
-  <a href="docs/assets/screenshots/live-battery-stats.png"><img src="docs/assets/screenshots/live-battery-stats.png" width="30%" alt="Live battery stats for voltage, current, power, and temperature"></a>
-  <a href="docs/assets/screenshots/local-monitor-history.png"><img src="docs/assets/screenshots/local-monitor-history.png" width="30%" alt="Monitoring history stored on the phone, with no ads or tracking"></a>
+  <a href="docs/assets/screenshots/fullscreen-charging-dashboard.png"><img src="docs/assets/screenshots/fullscreen-charging-dashboard.png" width="36%" alt="Promotional artwork for the fullscreen charging dashboard"></a>
+  <a href="docs/assets/screenshots/local-monitor-history.png"><img src="docs/assets/screenshots/local-monitor-history.png" width="36%" alt="Monitoring history stored on the phone, with no ads or tracking"></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/screenshots/battery-graphs.png"><img src="docs/assets/screenshots/battery-graphs.png" width="30%" alt="Interactive temperature and battery power graphs over time"></a>
-  <a href="docs/assets/screenshots/custom-battery-alerts.png"><img src="docs/assets/screenshots/custom-battery-alerts.png" width="30%" alt="Charging-target, low-battery, and temperature alerts with custom sounds"></a>
+  <a href="docs/assets/screenshots/battery-graphs.png"><img src="docs/assets/screenshots/battery-graphs.png" width="36%" alt="Interactive temperature and battery power graphs over time"></a>
+  <a href="docs/assets/screenshots/custom-battery-alerts.png"><img src="docs/assets/screenshots/custom-battery-alerts.png" width="36%" alt="Charging-target, low-battery, and temperature alerts with custom sounds"></a>
 </p>
 
 Fittery helps you see what your phone's battery is doing while you use it and charge it. Check live readings, save a monitoring session, or set an alert for when it's time to unplug. Fittery keeps recordings on your device and has no analytics or Internet permission in release builds. See the [public privacy policy](https://saksham.info.np/fittery-privacy.html).
@@ -44,9 +45,9 @@ Available readings depend on what your phone exposes. See [hardware limitations]
 
 **[Download on Google Play](https://play.google.com/store/apps/details?id=com.fittery.tid52)** for Android 7.0 and newer.
 
-Prefer an APK? Download it from [GitHub Releases](https://github.com/UnExplainableFish52/fittery/releases). See the [v1.3.0 release notes](docs/releases/v1.3.0.md) for changes and checksums.
+Prefer an APK? The [latest GitHub release](https://github.com/UnExplainableFish52/fittery/releases/latest) has the APK, release notes, and checksums. The [release archive](https://github.com/UnExplainableFish52/fittery/releases) lists earlier builds.
 
-**Current source version: v1.3.0 (Build 29).** Built with Flutter and a direct Kotlin bridge; charts use `fl_chart`. The [v1.2.0 release notes](docs/releases/v1.2.0.md) cover the original feature set.
+The [source build version](pubspec.yaml) is defined alongside the Flutter configuration. Fittery uses a direct Kotlin bridge and `fl_chart` for charts.
 
 ---
 
