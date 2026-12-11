@@ -8,10 +8,8 @@ String currentLabel(double? value) => value == null
     ? 'Unavailable'
     : '${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1)} mA';
 
-String currentTimeLabel(int time) {
-  final date = DateTime.fromMillisecondsSinceEpoch(time);
-  return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}:${date.second.toString().padLeft(2, '0')}';
-}
+String currentTimeLabel(int time) =>
+    twelveHourTime(DateTime.fromMillisecondsSinceEpoch(time), seconds: true);
 
 /// Replaces only the Current graph panel. Its repaint boundary and notifier
 /// isolate one-second chart updates from the surrounding telemetry screen.
@@ -23,7 +21,7 @@ class CurrentChart extends StatefulWidget {
 }
 
 class _CurrentChartState extends State<CurrentChart> {
-  CurrentRange range = CurrentRange.hour;
+  CurrentRange range = CurrentRange.minute;
   final axis = StableCurrentAxis();
   int? selectedTime;
   @override

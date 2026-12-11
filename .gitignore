@@ -54,6 +54,7 @@ app.*.map.json
 
 # Local planning and external design references
 /goal.md
+/misc/local/
 /Fittery-Ui.jpg
 /graphui_inspiration.jpg
 /Fittery App Onboarding Triptych-2.png

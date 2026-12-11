@@ -4,9 +4,9 @@ Settings starts with **Alert sounds**. Charging limit, Battery temperature, and 
 
 | Alert | Original recording | Bundled resource |
 | --- | --- | --- |
-| Charging limit | `ChargingLimitReachedNotif.mp3` | `raw/charging_limit_reached.mp3` |
-| Battery temperature | `BatteryGettingHot.mp3` | `raw/battery_temperature_limit.mp3` |
-| Low battery | `LowBatteryWarning.mp3` | `raw/low_battery_warning.mp3` |
+| Charging limit | `misc/audio/ChargingLimitReachedNotif.mp3` | `raw/charging_limit_reached.mp3` |
+| Battery temperature | `misc/audio/BatteryGettingHot.mp3` | `raw/battery_temperature_limit.mp3` |
+| Low battery | `misc/audio/LowBatteryWarning.mp3` | `raw/low_battery_warning.mp3` |
 
 The resource copies are byte-for-byte identical to the originals; no leveling, conversion, or generated voice is applied. The unused `Full_Capacity.mp3` was removed at the owner's request. Existing explicit shared custom/system/Silent selections are preserved for all three alerts on upgrade; reset an individual alert to Default voice to use its dedicated recording. Previously implicit system defaults become the new bundled voices.
 

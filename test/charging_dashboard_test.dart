@@ -114,8 +114,23 @@ void main() {
       await tester.pumpWidget(harness(c));
       await open(tester);
       expect(find.text('-525 mA'), findsOneWidget);
-      expect(find.text('-2.21 W'), findsOneWidget);
-      expect(find.text('Voltage'), findsNothing);
+      final power = tester.widget<Text>(find.text('-2.21 W'));
+      final colors = Theme.of(tester.element(find.text('-2.21 W'))).colorScheme;
+      expect(power.style?.color, colors.error);
+      for (final (current, color) in [
+        (999, colors.tertiary),
+        (1000, colors.primary),
+      ]) {
+        c.reading = Reading({...c.reading!.data, 'currentMa': current});
+        c.notifyListeners();
+        await tester.pump();
+        expect(
+          tester.widget<Text>(find.text('+$current mA')).style?.color,
+          color,
+        );
+      }
+      c.reading = Reading({...c.reading!.data, 'currentMa': -525});
+      expect(find.text('Voltage'), findsOneWidget);
       expect(find.text('Est. to 80%'), findsOneWidget);
       expect(find.text('30.0 °C'), findsOneWidget);
       c.settings.addAll({
@@ -125,7 +140,7 @@ void main() {
       });
       c.notifyListeners();
       await tester.pump();
-      expect(find.text('8400 mV'), findsNothing);
+      expect(find.text('8400 mV'), findsOneWidget);
       expect(find.text('-4.41 W'), findsOneWidget);
       expect(find.text('86.0 °F'), findsOneWidget);
       c.reading = Reading({
@@ -137,7 +152,7 @@ void main() {
       });
       c.notifyListeners();
       await tester.pump();
-      expect(find.text('—'), findsNWidgets(5));
+      expect(find.text('—'), findsNWidgets(8));
       expect(
         find.byWidgetPredicate(
           (w) =>
@@ -221,7 +236,16 @@ void main() {
       await tester.pump();
       expect(find.text('~60 m'), findsOneWidget);
       expect(find.text('Est. to 80%'), findsOneWidget);
-      expect(find.text('Connected 10:30 AM · 0 m'), findsOneWidget);
+      final connection = find.byKey(
+        const ValueKey('charging-dashboard-connected'),
+      );
+      final duration = find.byKey(const ValueKey('charging-dashboard-elapsed'));
+      Finder inRow(Finder row, String value) =>
+          find.descendant(of: row, matching: find.text(value));
+      expect(inRow(connection, 'Connected since'), findsOneWidget);
+      expect(inRow(connection, '10:30 AM'), findsOneWidget);
+      expect(inRow(duration, 'Duration'), findsOneWidget);
+      expect(inRow(duration, '<1 min'), findsOneWidget);
       expect(find.text('v1.0.0 · build 24'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('charging-dashboard-clock')),
@@ -233,7 +257,8 @@ void main() {
       });
       c.notifyListeners();
       await tester.pump();
-      expect(find.text('Tracking since 10:30 AM · 0 m'), findsOneWidget);
+      expect(inRow(connection, 'Tracking since'), findsOneWidget);
+      expect(inRow(connection, '10:30 AM'), findsOneWidget);
       c.reading = Reading({
         ...c.reading!.data,
         'chargeConnectedAt': DateTime(
@@ -246,7 +271,7 @@ void main() {
       });
       c.notifyListeners();
       await tester.pump();
-      expect(find.text('Tracking since 1:05 PM · 0 m'), findsOneWidget);
+      expect(inRow(connection, '1:05 PM'), findsOneWidget);
       await clean(tester, c);
     },
   );
@@ -354,20 +379,6 @@ void main() {
     },
   );
 
-  testWidgets('A short slide returns without dismissing', (tester) async {
-    final c = controller();
-    await tester.pumpWidget(harness(c));
-    await open(tester);
-    final slider = find.byKey(const ValueKey('charging-dashboard-slide'));
-    await tester.ensureVisible(slider);
-    await tester.pump();
-    await tester.drag(slider, const Offset(50, 0));
-    await tester.pump(const Duration(milliseconds: 150));
-    expect(find.byType(ChargingDashboardPage), findsOneWidget);
-    expect(c.chargingDashboardVisible, isTrue);
-    await clean(tester, c);
-  });
-
   testWidgets(
     'A lock-screen API failure preserves manual viewing and dismissal',
     (tester) async {
@@ -395,7 +406,7 @@ void main() {
     },
   );
 
-  for (final reason in ['unplug', 'disable', 'back', 'slide']) {
+  for (final reason in ['unplug', 'disable', 'back', 'button']) {
     testWidgets('$reason dismisses and clears native visibility', (
       tester,
     ) async {
@@ -410,10 +421,10 @@ void main() {
       } else if (reason == 'back') {
         await tester.binding.handlePopRoute();
       } else {
-        final slider = find.byKey(const ValueKey('charging-dashboard-slide'));
+        final slider = find.byKey(const ValueKey('charging-dashboard-dismiss'));
         await tester.ensureVisible(slider);
         await tester.pump();
-        await tester.drag(slider, const Offset(650, 0));
+        await tester.tap(slider);
       }
       await tester.pumpAndSettle();
       expect(find.byType(ChargingDashboardPage), findsNothing);
@@ -456,28 +467,40 @@ void main() {
   for (final (size, scale) in [
     (const Size(320, 640), 1.0),
     (const Size(320, 640), 2.0),
+    (const Size(384, 853), 1.0),
     (const Size(850, 390), 1.0),
     (const Size(768, 1024), 1.5),
   ]) {
     testWidgets('Dashboard fits $size at text scale $scale', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 32);
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final c = controller();
       await tester.pumpWidget(harness(c, reducedMotion: true));
       await open(tester);
       expect(find.text('72%'), findsOneWidget);
-      if (scale == 1) {
-        expect(
-          find.byKey(const ValueKey('charging-dashboard-overflow')),
-          findsNothing,
-        );
-      }
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('charging-dashboard-slide')),
+      expect(
+        find.descendant(
+          of: find.byType(ChargingDashboardPage),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
+      final dismiss = find.byKey(const ValueKey('charging-dashboard-dismiss'));
+      expect(dismiss.hitTestable(), findsOneWidget);
+      final duration = find.byKey(const ValueKey('charging-dashboard-elapsed'));
+      expect(
+        tester.getTopLeft(dismiss).dy - tester.getBottomLeft(duration).dy,
+        lessThan(40),
+      );
+      expect(
+        tester.getRect(find.byTooltip('Close charging dashboard')).top,
+        greaterThanOrEqualTo(32),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -535,7 +558,7 @@ void main() {
         findsNothing,
       );
       final slider = tester.getRect(
-        find.byKey(const ValueKey('charging-dashboard-slide')),
+        find.byKey(const ValueKey('charging-dashboard-dismiss')),
       );
       expect(slider.bottom, lessThanOrEqualTo(873));
       for (final value in ['-525 mA', '-2.21 W', '—', '30.0 °C']) {
@@ -580,53 +603,49 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Cosmic portrait uses live charge and an intentional upward swipe',
-    (tester) async {
-      tester.view.physicalSize = const Size(393, 873);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final c = controller()..settings['theme'] = 'Dark';
-      await tester.pumpWidget(harness(c, reducedMotion: true));
-      await open(tester);
-      for (final level in [0, 25, 72, 100]) {
-        c.reading = Reading({
-          ...c.reading!.data,
-          'level': level,
-          'status': level == 100 ? 'Full' : 'Charging',
-        });
-        c.notifyListeners();
-        await tester.pump();
-        final track =
-            tester
-                    .widget<CustomPaint>(
-                      find.byKey(const ValueKey('charging-dashboard-track')),
-                    )
-                    .painter
-                as dynamic;
-        final glint =
-            tester
-                    .widget<CustomPaint>(
-                      find.byKey(const ValueKey('charging-dashboard-ring')),
-                    )
-                    .painter
-                as dynamic;
-        expect(track.progress, level / 100);
-        expect(glint.progress, level / 100);
-        expect(glint.charging, level != 100);
-        expect(find.text('$level%'), findsOneWidget);
-      }
-      final dismiss = find.byKey(const ValueKey('charging-dashboard-slide'));
-      await tester.drag(dismiss, const Offset(0, -20));
+  testWidgets('Cosmic portrait uses live charge and the dismiss button', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 873);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final c = controller()..settings['theme'] = 'Dark';
+    await tester.pumpWidget(harness(c, reducedMotion: true));
+    await open(tester);
+    for (final level in [0, 25, 72, 100]) {
+      c.reading = Reading({
+        ...c.reading!.data,
+        'level': level,
+        'status': level == 100 ? 'Full' : 'Charging',
+      });
+      c.notifyListeners();
       await tester.pump();
-      expect(c.chargingDashboardVisible, isTrue);
-      await tester.drag(dismiss, const Offset(0, -100));
-      await tester.pumpAndSettle();
-      expect(c.chargingDashboardVisible, isFalse);
-      expect(calls.where((call) => call.method == 'monitoring'), isEmpty);
-      expect(tester.takeException(), isNull);
-      await clean(tester, c);
-    },
-  );
+      final track =
+          tester
+                  .widget<CustomPaint>(
+                    find.byKey(const ValueKey('charging-dashboard-track')),
+                  )
+                  .painter
+              as dynamic;
+      final glint =
+          tester
+                  .widget<CustomPaint>(
+                    find.byKey(const ValueKey('charging-dashboard-ring')),
+                  )
+                  .painter
+              as dynamic;
+      expect(track.progress, level / 100);
+      expect(glint.progress, level / 100);
+      expect(glint.charging, level != 100);
+      expect(find.text('$level%'), findsOneWidget);
+    }
+    final dismiss = find.byKey(const ValueKey('charging-dashboard-dismiss'));
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(c.chargingDashboardVisible, isFalse);
+    expect(calls.where((call) => call.method == 'monitoring'), isEmpty);
+    expect(tester.takeException(), isNull);
+    await clean(tester, c);
+  });
 }

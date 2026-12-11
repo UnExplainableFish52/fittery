@@ -31,7 +31,7 @@ function Write-ScaledImage {
 function Read-AdaptiveForeground {
     # The supplied SVG wraps two embedded PNGs: a luminance mask and artwork.
     # Decode those layers with GDI+ so regeneration needs no external renderer.
-    [xml] $svg = Get-Content -LiteralPath (Join-Path $projectRoot 'FitteryNoBG.svg') -Raw
+    [xml] $svg = Get-Content -LiteralPath (Join-Path $projectRoot 'misc/branding/FitteryNoBG.svg') -Raw
     $images = $svg.SelectNodes('//*[local-name()="image"]')
     if ($images.Count -ne 2) { throw 'Expected artwork and mask images in FitteryNoBG.svg.' }
     $layers = [Collections.Generic.List[System.Drawing.Bitmap]]::new()
@@ -82,8 +82,8 @@ function Get-VisibleRadius([System.Drawing.Bitmap] $Image) {
     return $maxRadius
 }
 
-$icon = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'FitteryLogo_512x512.png'))
-$splash = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'FitteryTransparentSplash_512x512.png'))
+$icon = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'misc/branding/FitteryLogo_512x512.png'))
+$splash = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'assets/branding/FitteryTransparentSplash_512x512.png'))
 $foreground = $null
 try {
     foreach ($density in @{

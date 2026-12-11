@@ -1,3 +1,57 @@
+import 'package:flutter/material.dart';
+
+class FitteryBrand extends StatelessWidget {
+  const FitteryBrand({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(7),
+          child: Image.asset(
+            'store-assets/app-icon-512.png',
+            width: 28,
+            height: 28,
+            excludeFromSemantics: true,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Fittery',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.appBarTheme.titleTextStyle?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.6,
+                  height: 1.1,
+                ),
+              ),
+              Text(
+                'Know your battery',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  height: 1.2,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 const developerName = 'TheIdealDev52';
 const developerCredit = 'Saksham Sharma';
 const supportEmail = 'sharma@saksham.info.np';

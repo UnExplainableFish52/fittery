@@ -1,6 +1,6 @@
 # Fittery: Google Play release
 
-Fittery is published on [Google Play](https://play.google.com/store/apps/details?id=com.fittery.tid52) as package `com.fittery.tid52`. The developer confirmed that Play production is running **1.3.2 (build 31)**. The public source repository documents [1.3.0 (build 29)](releases/v1.3.0.md). Check Production and Publishing overview in Play Console for rollout coverage and pending changes. The public listing's release notes alone do not identify the installed version code.
+Fittery is published on [Google Play](https://play.google.com/store/apps/details?id=com.fittery.tid52) as package `com.fittery.tid52`. The developer confirmed that Play production is running **1.3.2 (build 31)**. The [GitHub release page](https://github.com/UnExplainableFish52/fittery/releases) lists published APKs. Changes on the source branch may be newer than the latest packaged release. Check Production and Publishing overview in Play Console for rollout coverage and pending changes. The public listing's release notes alone do not identify the installed version code.
 
 ## Production update checks
 

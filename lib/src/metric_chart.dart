@@ -9,11 +9,13 @@ class MetricChart extends StatelessWidget {
     required this.label,
     required this.color,
     required this.transform,
+    this.window,
   });
   final List<Map<String, dynamic>> points;
   final String metric, label;
   final Color color;
   final double Function(double) transform;
+  final (int, int)? window;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +24,12 @@ class MetricChart extends StatelessWidget {
             .where((p) => p['time'] is num && (p['time'] as num).isFinite)
             .toList()
           ..sort((a, b) => (a['time'] as num).compareTo(b['time'] as num));
-    final first = timed.isEmpty ? 0 : (timed.first['time'] as num).toDouble();
-    final last = timed.isEmpty ? first : (timed.last['time'] as num).toDouble();
+    final first =
+        window?.$1.toDouble() ??
+        (timed.isEmpty ? 0.0 : (timed.first['time'] as num).toDouble());
+    final last =
+        window?.$2.toDouble() ??
+        (timed.isEmpty ? first : (timed.last['time'] as num).toDouble());
     final span = math.max(1.0, (last - first) / 1000);
     final spots = <FlSpot>[];
     final values = <double>[];
@@ -182,9 +188,11 @@ class MetricChart extends StatelessWidget {
                           child: Text(
                             span < 120
                                 ? clockLabel(first + value * 1000)
-                                : clockLabel(
-                                    first + value * 1000,
-                                  ).substring(0, 5),
+                                : twelveHourTime(
+                                    DateTime.fromMillisecondsSinceEpoch(
+                                      (first + value * 1000).round(),
+                                    ),
+                                  ),
                             style: TextStyle(fontSize: 10, color: muted),
                           ),
                         ),

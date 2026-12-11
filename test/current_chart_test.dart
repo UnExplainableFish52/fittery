@@ -43,7 +43,7 @@ void main() {
         await tester.pumpAndSettle();
         LineChartData data() =>
             tester.widget<LineChart>(find.byType(LineChart)).data;
-        expect(data().minX, -3600);
+        expect(data().minX, -60);
         expect(data().maxX, 0);
         final spots = data().lineBarsData.single.spots.where(
           (s) => !s.isNull(),

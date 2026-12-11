@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'controller.dart';
 import 'appearance.dart';
+import 'app_identity.dart';
 import 'charging_estimate.dart';
 import 'models.dart';
 
@@ -123,7 +124,6 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
   bool _closing = false, _canPop = false, _active = true;
   bool _nativeReady = false;
   String? _error;
-  double _slide = 0;
   Animation<double>? _entrance;
   final _estimate = ChargingEstimate();
 
@@ -238,7 +238,7 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
 
   Future<void> _close() async {
     if (_closing || !mounted) return;
-    _closing = true;
+    setState(() => _closing = true);
     _orbit.stop();
     if (widget.isDream) {
       try {
@@ -349,6 +349,18 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
         ),
         'Battery temperature',
       ),
+      if (AppAppearance.fromSetting(c.settings['theme']) !=
+          AppAppearance.classic)
+        (
+          Icons.electric_meter_outlined,
+          'Voltage',
+          metric(
+            voltage == null || c.flag('millivolts') ? voltage : voltage / 1000,
+            c.flag('millivolts') ? 'mV' : 'V',
+            decimals: c.flag('millivolts') ? 0 : 2,
+          ),
+          dual ? 'Voltage with dual-cell adjustment' : 'Battery voltage',
+        ),
     ];
     const classicScheme = ColorScheme.dark(
       primary: _teal,
@@ -394,29 +406,12 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                     version: version,
                     error: _error ?? c.error,
                     onClose: _close,
-                    dismiss: portraitArtworkFits
-                        ? _CosmicDismiss(
-                            onClose: _close,
-                            child: Container(
-                              alignment: Alignment.center,
-                              constraints: const BoxConstraints(minHeight: 56),
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Swipe up to dismiss',
-                                style: TextStyle(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          )
-                        : _dismissSlider(context),
+                    dismiss: _dismissButton(),
                   );
                 }
                 if (portraitArtworkFits) {
                   return _CosmicDashboard(
+                    dismiss: _dismissButton(),
                     viewport: Size(viewport.maxWidth, viewport.maxHeight),
                     reading: r,
                     level: validLevel,
@@ -589,7 +584,7 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
                                 const SizedBox(height: 16),
                                 _ConnectionCaption(reading: r),
                                 const SizedBox(height: 10),
-                                _dismissSlider(context),
+                                _dismissButton(),
                                 const SizedBox(height: 7),
                                 Text(
                                   version,
@@ -676,90 +671,15 @@ class _ChargingDashboardPageState extends State<ChargingDashboardPage>
         ),
       );
 
-  Widget _dismissSlider(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final travel = math.max(1.0, box.maxWidth - 56);
-      return Semantics(
-        label: 'Dismiss charging dashboard',
-        button: true,
-        onTap: _close,
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            key: const ValueKey('charging-dashboard-slide'),
-            onHorizontalDragUpdate: _closing
-                ? null
-                : (details) => setState(
-                    () => _slide = (_slide + details.delta.dx / travel).clamp(
-                      0,
-                      1,
-                    ),
-                  ),
-            onHorizontalDragEnd: (_) {
-              if (_slide >= .75) {
-                unawaited(_close());
-              } else {
-                setState(() => _slide = 0);
-              }
-            },
-            onHorizontalDragCancel: () => setState(() => _slide = 0),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              decoration: ShapeDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(32),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-              ),
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(60, 17, 16, 17),
-                    child: Center(
-                      child: Text(
-                        _closing ? 'Closing…' : 'Slide to dismiss',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ),
-                  AnimatedContainer(
-                    transform: Matrix4.translationValues(_slide * travel, 0, 0),
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    child: Container(
-                      margin: const EdgeInsets.all(4),
-                      width: 48,
-                      height: 48,
-                      decoration: ShapeDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        shape: const CircleBorder(),
-                      ),
-                      child: AnimatedRotation(
-                        turns: _slide * .25,
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 180),
-                        child: Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
+  Widget _dismissButton() => FilledButton(
+    key: const ValueKey('charging-dashboard-dismiss'),
+    onPressed: _closing ? null : _close,
+    style: FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      backgroundColor: const Color(0xFF346828),
+      foregroundColor: Colors.white,
+    ),
+    child: Text(_closing ? 'Closing…' : 'Dismiss'),
   );
 }
 
@@ -790,22 +710,97 @@ class _ChargingReadout extends StatelessWidget {
         : scheme.onSurfaceVariant;
     final status = reading?.text('status') ?? 'Unavailable';
     final source = reading?.text('source', '') ?? '';
+    final current = _finite(reading?.current);
+
+    final charge = DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          accent.withValues(alpha: .06),
+          scheme.surfaceContainer,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _DashboardClock(full: true),
+            const SizedBox(height: 16),
+            Semantics(
+              label: level == null
+                  ? 'Battery percentage unavailable'
+                  : 'Battery $level percent',
+              value: status,
+              excludeSemantics: true,
+              child: Text(
+                level == null ? '—' : '$level%',
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 68,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -3,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              [status, if (source.isNotEmpty) source].join(' · '),
+              style: TextStyle(fontSize: 14, color: accent),
+            ),
+            const SizedBox(height: 14),
+            ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: (level ?? 0) / 100,
+                minHeight: 8,
+                color: accent,
+                backgroundColor: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(4),
+                stopIndicatorRadius: 0,
+                trackGap: 0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, stat) in stats.indexed) ...[
+          if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+          Tooltip(
+            message: stat.$4,
+            child: _ChargingDetailRow(
+              label: stat.$2,
+              value: stat.$3,
+              color: _valueColor(scheme, stat.$1, stat.$3, current),
+            ),
+          ),
+        ],
+        const SizedBox(height: 6),
+        Divider(height: 1, color: scheme.outline),
+        const SizedBox(height: 6),
+        _ConnectionCaption(reading: reading, separate: true),
+        if (error != null) Text(error!, style: TextStyle(color: scheme.error)),
+      ],
+    );
     return SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: Column(
-              children: [
-                Row(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 2, 10),
+                child: Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Charging dashboard',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
+                    const Expanded(child: FitteryBrand()),
                     IconButton(
                       tooltip: 'Close charging dashboard',
                       onPressed: onClose,
@@ -813,151 +808,110 @@ class _ChargingReadout extends StatelessWidget {
                     ),
                   ],
                 ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, bounds) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: bounds.maxHeight,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: 16),
-                            _DashboardClock(),
-                            const SizedBox(height: 12),
-                            Semantics(
-                              label: level == null
-                                  ? 'Battery percentage unavailable'
-                                  : 'Battery $level percent',
-                              value: status,
-                              excludeSemantics: true,
-                              child: Text(
-                                level == null ? '—' : '$level%',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: accent,
-                                  fontSize: 64,
-                                  height: 1.1,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -2,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              [
-                                status,
-                                if (source.isNotEmpty) source,
-                              ].join(' · '),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 16, color: accent),
-                            ),
-                            const SizedBox(height: 20),
-                            ExcludeSemantics(
-                              child: LinearProgressIndicator(
-                                value: (level ?? 0) / 100,
-                                minHeight: 6,
-                                color: accent,
-                                backgroundColor: scheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(3),
-                                stopIndicatorRadius: 0,
-                                trackGap: 0,
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                child: Column(
+              ),
+              Flexible(
+                child: LayoutBuilder(
+                  builder: (context, bounds) {
+                    final wide =
+                        bounds.maxWidth >= 560 && bounds.maxHeight < 560;
+                    return FittedBox(
+                      alignment: Alignment.topCenter,
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: bounds.maxWidth,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: wide
+                              ? Row(
                                   children: [
-                                    for (final (i, stat) in stats.indexed) ...[
-                                      if (i > 0)
-                                        Divider(
-                                          height: 1,
-                                          color: scheme.outlineVariant,
-                                        ),
-                                      Tooltip(
-                                        message: stat.$4,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  stat.$2,
-                                                  style: TextStyle(
-                                                    color:
-                                                        scheme.onSurfaceVariant,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Flexible(
-                                                child: Text(
-                                                  stat.$3,
-                                                  textAlign: TextAlign.end,
-                                                  style: const TextStyle(
-                                                    fontSize: 20,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontFeatures: [
-                                                      FontFeature.tabularFigures(),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                    Expanded(child: charge),
+                                    const SizedBox(width: 24),
+                                    Expanded(child: details),
+                                  ],
+                                )
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    charge,
+                                    const SizedBox(height: 16),
+                                    details,
                                   ],
                                 ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            _ConnectionCaption(reading: reading),
-                            if (error != null)
-                              Text(
-                                error!,
-                                style: TextStyle(color: scheme.error),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                version,
-                                key: const ValueKey(
-                                  'charging-dashboard-version',
-                                ),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        version,
+                        key: const ValueKey('charging-dashboard-version'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 11,
                         ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Flexible(child: dismiss),
+                  ],
                 ),
-                dismiss,
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ChargingDetailRow extends StatelessWidget {
+  const _ChargingDetailRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: color == null ? 4 : 9),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: color,
+                fontSize: color == null ? 14 : 19,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1114,6 +1068,7 @@ class _CosmicDashboard extends StatelessWidget {
     required this.version,
     required this.error,
     required this.onClose,
+    required this.dismiss,
   });
 
   final Size viewport;
@@ -1126,6 +1081,7 @@ class _CosmicDashboard extends StatelessWidget {
   final String version;
   final String? error;
   final Future<void> Function() onClose;
+  final Widget dismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -1336,9 +1292,9 @@ class _CosmicDashboard extends StatelessWidget {
                     ),
                     Positioned.fromRect(
                       rect: layout.rect(
-                        const Rect.fromLTWH(56, 1778, 1040, 258),
+                        const Rect.fromLTWH(56, 1815, 1040, 136),
                       ),
-                      child: _CosmicDismiss(onClose: onClose),
+                      child: dismiss,
                     ),
                     Positioned(
                       left: 0,
@@ -1392,50 +1348,6 @@ class _CosmicDashboard extends StatelessWidget {
       ],
     );
   }
-}
-
-class _CosmicDismiss extends StatefulWidget {
-  const _CosmicDismiss({
-    required this.onClose,
-    this.child = const SizedBox.expand(),
-  });
-  final Widget child;
-  final Future<void> Function() onClose;
-
-  @override
-  State<_CosmicDismiss> createState() => _CosmicDismissState();
-}
-
-class _CosmicDismissState extends State<_CosmicDismiss> {
-  Offset _start = Offset.zero;
-  Offset _distance = Offset.zero;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Dismiss charging dashboard',
-    hint: 'Swipe up or activate to close',
-    button: true,
-    onTap: widget.onClose,
-    child: GestureDetector(
-      key: const ValueKey('charging-dashboard-slide'),
-      behavior: HitTestBehavior.opaque,
-      // Use screen coordinates so the gesture distance stays consistent across
-      // phone sizes. Retain horizontal dismissal as an alternative.
-      onPanStart: (details) {
-        _start = details.globalPosition;
-        _distance = Offset.zero;
-      },
-      onPanUpdate: (details) => _distance = details.globalPosition - _start,
-      onPanEnd: (details) {
-        if (_distance.dy <= -56 || _distance.dx >= 150) {
-          unawaited(widget.onClose());
-        }
-        _distance = Offset.zero;
-      },
-      onPanCancel: () => _distance = Offset.zero,
-      child: widget.child,
-    ),
-  );
 }
 
 /// The dim segments belong to the supplied artwork. Only measured charge is
@@ -1659,37 +1571,123 @@ class _DashboardHeader extends StatelessWidget {
 }
 
 class _DashboardClock extends StatelessWidget {
-  const _DashboardClock();
+  const _DashboardClock({this.full = false});
+  final bool full;
+
   @override
-  Widget build(BuildContext context) => Text(
-    // Reuse reading updates for this minute clock; no separate timer runs.
-    _clock(DateTime.now()),
-    key: const ValueKey('charging-dashboard-clock'),
-    textAlign: TextAlign.center,
-    style: const TextStyle(
-      fontSize: 20,
-      height: 1.3,
-      fontWeight: FontWeight.w500,
-      letterSpacing: .8,
-      fontFeatures: [FontFeature.tabularFigures()],
-    ),
-  );
+  Widget build(BuildContext context) {
+    // The readings stream already refreshes this clock.
+    final now = DateTime.now();
+    final clock = _clock(now);
+    const clockKey = ValueKey('charging-dashboard-clock');
+    if (!full) {
+      return Text(
+        clock,
+        key: clockKey,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 20,
+          height: 1.3,
+          fontWeight: FontWeight.w500,
+        ),
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: clock.substring(0, clock.length - 2)),
+                TextSpan(
+                  text: clock.substring(clock.length - 2),
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+            key: clockKey,
+            style: const TextStyle(
+              fontSize: 34,
+              height: 1.1,
+              fontWeight: FontWeight.w500,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            '${now.year} ${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}',
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Color _valueColor(
+  ColorScheme scheme,
+  IconData metric,
+  String value,
+  double? current,
+) {
+  if (value == '—') return scheme.onSurfaceVariant;
+  if (metric == Icons.swap_vert_rounded || metric == Icons.bolt_rounded) {
+    if (value.startsWith('-')) return scheme.error;
+    if (metric == Icons.swap_vert_rounded &&
+        current != null &&
+        current < 1000) {
+      return scheme.tertiary;
+    }
+    if (value.startsWith('+')) return scheme.primary;
+  }
+  if (metric == Icons.bolt_rounded) return scheme.secondary;
+  if (metric == Icons.electric_meter_outlined) return scheme.tertiary;
+  return scheme.primary;
 }
 
 class _ConnectionCaption extends StatelessWidget {
-  const _ConnectionCaption({this.reading});
+  const _ConnectionCaption({this.reading, this.separate = false});
   final Reading? reading;
+  final bool separate;
   @override
   Widget build(BuildContext context) {
     final at = reading?.number('chargeConnectedAt');
     final elapsed = reading?.number('chargeConnectedDurationMs');
     final known = reading?.data['chargeConnectionConfirmed'] == true;
-    final label = at == null || !at.isFinite || at <= 0
-        ? 'Connection time unavailable'
-        : '${known ? 'Connected' : 'Tracking since'} ${_clock(DateTime.fromMillisecondsSinceEpoch(at.toInt()))}'
-              '${elapsed != null && elapsed.isFinite && elapsed >= 0 ? ' · ${elapsed ~/ 60000} m' : ''}';
+    final since = at == null || !at.isFinite || at <= 0
+        ? null
+        : _clock(DateTime.fromMillisecondsSinceEpoch(at.toInt()));
+    final duration = elapsed != null && elapsed.isFinite && elapsed >= 0
+        ? durationLabel(elapsed)
+        : null;
+    if (separate) {
+      return Column(
+        children: [
+          _ChargingDetailRow(
+            key: const ValueKey('charging-dashboard-connected'),
+            label: known ? 'Connected since' : 'Tracking since',
+            value: since ?? '—',
+          ),
+          _ChargingDetailRow(
+            key: const ValueKey('charging-dashboard-elapsed'),
+            label: 'Duration',
+            value: duration ?? '—',
+          ),
+        ],
+      );
+    }
     return Text(
-      label,
+      since == null
+          ? 'Connection time unavailable'
+          : "${known ? 'Connected' : 'Tracking since'} $since${duration == null ? '' : ' · $duration'}",
       key: const ValueKey('charging-dashboard-connected'),
       textAlign: TextAlign.center,
       style: TextStyle(

@@ -54,7 +54,7 @@ Initial Google Play test release of Fittery, with live battery readings, interac
 
 ## Assets
 
-- App icon: `store-assets/app-icon-512.png`, a 512 × 512, 32-bit RGBA copy of `FitteryLogo_512x512.png`. Decoded pixels match the supplied artwork.
+- App icon: `store-assets/app-icon-512.png`, a 512 × 512, 32-bit RGBA copy of `misc/branding/FitteryLogo_512x512.png`. Decoded pixels match the supplied artwork.
 - Feature graphic: `store-assets/feature-graphic-1024x500.png`, an opaque 24-bit PNG. Editable source is `store-assets/feature-graphic.svg`. Prepared and visually checked; owner review pending.
 - Actual phone screenshots: Dashboard, Current graph, History with observed records, Settings/alerts. Use consistent theme and readable data; avoid example records or unsupported battery-health claims.
 - Foreground-service video: follow the demonstration in `play-store-release.md`.

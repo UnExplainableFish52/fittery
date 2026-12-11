@@ -12,7 +12,9 @@ import 'appearance.dart';
 import 'models.dart';
 import 'threshold_control.dart';
 import 'about_section.dart';
+import 'app_identity.dart';
 import 'current_chart.dart';
+import 'current_telemetry.dart' show CurrentRange;
 import 'onboarding.dart';
 import 'charging_dashboard.dart';
 
@@ -461,23 +463,18 @@ class _FitteryAppState extends State<FitteryApp> with WidgetsBindingObserver {
                 builder: (context) => Scaffold(
                   appBar: AppBar(
                     titleSpacing: 16,
-                    title: Row(
-                      children: [
-                        if (index == 0) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(7),
-                            child: Image.asset(
-                              'store-assets/app-icon-512.png',
-                              width: 28,
-                              height: 28,
-                              excludeFromSemantics: true,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Flexible(
-                          child: Text(
-                            ['Fittery', 'History', 'Settings'][index],
+                    toolbarHeight: index == 0
+                        ? math.max(
+                            kToolbarHeight,
+                            MediaQuery.textScalerOf(context).scale(11) +
+                                MediaQuery.textScalerOf(context).scale(24) +
+                                20,
+                          )
+                        : null,
+                    title: index == 0
+                        ? const FitteryBrand()
+                        : Text(
+                            index == 1 ? 'History' : 'Settings',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -485,9 +482,6 @@ class _FitteryAppState extends State<FitteryApp> with WidgetsBindingObserver {
                               letterSpacing: -.6,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                   body: SafeArea(
                     child: Align(
@@ -1287,6 +1281,7 @@ class TelemetryPage extends StatefulWidget {
 class _TelemetryPageState extends State<TelemetryPage> {
   late final Set<String> selected = {widget.initialMetric};
   int _revision = 0;
+  CurrentRange _metricRange = CurrentRange.minute;
   void _visibility() => widget.c.setTelemetryVisible(
     true,
     needsHistory: selected.any((key) => key != 'currentMa'),
@@ -1335,12 +1330,6 @@ class _TelemetryPageState extends State<TelemetryPage> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    selected.length == 1 && selected.contains('currentMa')
-                        ? 'Live current · choose a range below'
-                        : 'Other metrics: last hour · current has its own range',
-                    style: const TextStyle(fontSize: 12),
-                  ),
                   const SizedBox(height: 14),
                   Wrap(
                     spacing: 8,
@@ -1365,6 +1354,19 @@ class _TelemetryPageState extends State<TelemetryPage> {
                         )
                         .toList(),
                   ),
+                  if (selected.any((key) => key != 'currentMa'))
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final range in CurrentRange.values)
+                          ChoiceChip(
+                            label: Text(range.label),
+                            selected: _metricRange == range,
+                            onSelected: (_) =>
+                                setState(() => _metricRange = range),
+                          ),
+                      ],
+                    ),
                   if (selected.any((key) => key != 'currentMa'))
                     ListenableBuilder(
                       listenable: c.historyChanges,
@@ -1442,7 +1444,7 @@ class _TelemetryPageState extends State<TelemetryPage> {
                               color: color,
                               transform: transform,
                               active: () => c.appActive,
-                              recentHour: true,
+                              recentRange: _metricRange,
                               viewKey:
                                   '$_revision/${c.flag('fahrenheit')}/${c.flag('dualCell')}/${c.flag('millivolts')}',
                             ),
@@ -1453,7 +1455,7 @@ class _TelemetryPageState extends State<TelemetryPage> {
                     const Padding(
                       padding: EdgeInsets.only(top: 20),
                       child: Text(
-                        'Saved readings from the last hour. Gaps and unsupported readings stay blank.',
+                        'Gaps and unsupported readings stay blank.',
                         style: TextStyle(fontSize: 11, height: 1.6),
                       ),
                     ),
@@ -1467,29 +1469,14 @@ class _TelemetryPageState extends State<TelemetryPage> {
   }
 }
 
-String clockLabel(num millis) {
-  final d = DateTime.fromMillisecondsSinceEpoch(millis.toInt());
-  return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}:${d.second.toString().padLeft(2, '0')}';
-}
-
-Widget telemetryGraph(
-  BuildContext context,
-  List<Map<String, dynamic>> points,
-  String key,
-  String label,
-  Color color,
-  double Function(double) transform,
-) => MetricChart(
-  points: points,
-  metric: key,
-  label: label,
-  color: color,
-  transform: transform,
+String clockLabel(num millis) => twelveHourTime(
+  DateTime.fromMillisecondsSinceEpoch(millis.toInt()),
+  seconds: true,
 );
 
 String timeLabel(num millis) {
   final d = DateTime.fromMillisecondsSinceEpoch(millis.toInt());
-  return '${d.day}/${d.month} · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  return '${d.day}/${d.month} · ${twelveHourTime(d)}';
 }
 
 Widget sessionCard(
@@ -1810,19 +1797,12 @@ class SettingsPage extends StatelessWidget {
       const SectionLabel('Charging dashboard'),
       Column(
         children: [
-          toggle(
-            context,
-            'Enable charging dashboard',
-            'chargingDashboard',
-            subtitle:
-                'Open fullscreen while plugged in. Your phone stays locked if already locked.',
-          ),
+          toggle(context, 'Enable charging dashboard', 'chargingDashboard'),
           toggle(
             context,
             'Charging dashboard on lock screen',
             'chargingScreenSaver',
-            subtitle:
-                'Show Fittery while charging and idle. Select it in Android’s screen saver settings.',
+            subtitle: 'Use as a screen saver while charging.',
           ),
           if (c.flag('chargingScreenSaver'))
             Padding(
@@ -1875,15 +1855,6 @@ class SettingsPage extends StatelessWidget {
           ], Icons.swap_vert_rounded),
         ],
       ),
-      const SizedBox(height: 9),
-      Text(
-        'Auto uses stable units and checks sustained charge-counter changes. A negative value means net charge is leaving the battery, even when power is connected. See Diagnostics below for raw readings.',
-        style: TextStyle(
-          fontSize: 14,
-          height: 1.6,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
       const SectionLabel('Notifications'),
       Column(
         children: [
@@ -1893,38 +1864,27 @@ class SettingsPage extends StatelessWidget {
               'Notification refresh interval',
               style: TextStyle(fontSize: 16),
             ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Updates the monitor notification. Recording stays at 3 seconds. Android may delay updates while asleep.',
-                  style: TextStyle(fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                DropdownButton<int>(
-                  isExpanded: true,
-                  itemHeight: null,
-                  key: const ValueKey('notification-refresh-interval'),
-                  value:
-                      (c.settings['notificationIntervalSeconds'] as num?)
-                          ?.toInt() ??
-                      1,
-                  items: const [
-                    DropdownMenuItem(value: 1, child: Text('1 second')),
-                    DropdownMenuItem(value: 3, child: Text('3 seconds')),
-                    DropdownMenuItem(value: 5, child: Text('5 seconds')),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      runAction(
-                        context,
-                        () => c.save('notificationIntervalSeconds', value),
-                      );
-                    }
-                  },
-                ),
+            subtitle: DropdownButton<int>(
+              isExpanded: true,
+              itemHeight: null,
+              key: const ValueKey('notification-refresh-interval'),
+              value:
+                  (c.settings['notificationIntervalSeconds'] as num?)
+                      ?.toInt() ??
+                  1,
+              items: const [
+                DropdownMenuItem(value: 1, child: Text('1 second')),
+                DropdownMenuItem(value: 3, child: Text('3 seconds')),
+                DropdownMenuItem(value: 5, child: Text('5 seconds')),
               ],
+              onChanged: (value) {
+                if (value != null) {
+                  runAction(
+                    context,
+                    () => c.save('notificationIntervalSeconds', value),
+                  );
+                }
+              },
             ),
           ),
           toggle(context, 'Show on lock screen', 'lockScreen'),
@@ -1959,10 +1919,6 @@ class SettingsPage extends StatelessWidget {
             title: const Text(
               'Past recordings',
               style: TextStyle(fontSize: 16),
-            ),
-            subtitle: const Text(
-              'Browse by date, view graphs, rename or delete',
-              style: TextStyle(fontSize: 14),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
@@ -2091,7 +2047,7 @@ class SettingsPage extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(top: 40),
         child: Image.asset(
-          'FitteryTransparentSplash_512x512.png',
+          'assets/branding/FitteryTransparentSplash_512x512.png',
           height: 228,
           semanticLabel: 'Fittery. Know your battery.',
         ),

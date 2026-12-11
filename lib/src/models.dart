@@ -79,3 +79,11 @@ const defaults = <String, dynamic>{
   'chargingScreenSaver': false,
   'keepRecordings': true,
 };
+
+String twelveHourTime(DateTime time, {bool seconds = false}) {
+  final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+  final minute = time.minute.toString().padLeft(2, '0');
+  final suffix = time.hour < 12 ? 'AM' : 'PM';
+  final second = seconds ? ":${time.second.toString().padLeft(2, '0')}" : '';
+  return '$hour:$minute$second $suffix';
+}

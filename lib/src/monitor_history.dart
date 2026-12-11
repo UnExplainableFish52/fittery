@@ -175,6 +175,7 @@ class _HistoryPageState extends State<HistoryPage> {
                         builder: (_) => MonitorRecordingPage(
                           c: widget.c,
                           id: (r['id'] as num).toInt(),
+                          initialRecording: r,
                         ),
                       ),
                     );
@@ -252,11 +253,13 @@ class MonitorRecordingPage extends StatefulWidget {
     super.key,
     required this.c,
     required this.id,
+    this.initialRecording,
     this.chargingSince,
     this.chargingUntil,
   });
   final BatteryController c;
   final int id;
+  final Map<String, dynamic>? initialRecording;
   final int? chargingSince, chargingUntil;
   @override
   State<MonitorRecordingPage> createState() => _MonitorRecordingPageState();
@@ -268,7 +271,9 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
   bool _loading = false;
   Timer? _timer;
   int _generation = 0;
-  RangeValues _range = const RangeValues(0, 1);
+  RangeValues? _customRange;
+  CurrentRange? _preset;
+  bool _automaticRange = true;
   DateTime? _graphDay;
   DateTime? _lastLoad;
   final _graphPoints = ValueNotifier<List<Map<String, dynamic>>>([]);
@@ -315,22 +320,36 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
     _loading = true;
     if (_data == null || _error != null) setState(() => _error = null);
     try {
-      final record = _data?['recording'] as Map?;
-      final bounds = record == null ? null : _graphBounds(record);
-      final span = bounds == null ? null : bounds.$2 - bounds.$1;
-      final data = await widget.c.recordingDetail(
-        widget.id,
-        since: span == null
-            ? (_chargingRange ? widget.chargingSince : null)
-            : !_chargingRange && _graphDay == null && _range.start == 0
-            ? null
-            : (bounds!.$1 + span * _range.start).round(),
-        until: span == null
-            ? (_chargingRange ? widget.chargingUntil : null)
-            : !_chargingRange && _graphDay == null && _range.end == 1
-            ? null
-            : (bounds!.$1 + span * _range.end).round(),
-      );
+      Future<Map<String, dynamic>> fetch(Map? record) {
+        if (record == null) {
+          return widget.c.recordingDetail(
+            widget.id,
+            since: _chargingRange ? widget.chargingSince : null,
+            until: _chargingRange ? widget.chargingUntil : null,
+          );
+        }
+        final (start, end) = _graphBounds(record);
+        final range = _viewRange(start, end);
+        final confined = _chargingRange || _graphDay != null;
+        return widget.c.recordingDetail(
+          widget.id,
+          since: range.start == 0 && !confined
+              ? null
+              : (start + (end - start) * range.start).round(),
+          until: range.end == 1 && !confined
+              ? null
+              : (start + (end - start) * range.end).round(),
+        );
+      }
+
+      final previous = _data?['recording'] as Map? ?? widget.initialRecording;
+      var data = await fetch(previous);
+      if (!mounted || generation != _generation) return;
+      if (previous == null) {
+        final record = data['recording'] as Map;
+        final (start, end) = _graphBounds(record);
+        if (_viewRange(start, end).start > 0) data = await fetch(record);
+      }
       if (!mounted || generation != _generation) return;
       setState(() {
         _data = data;
@@ -357,6 +376,24 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
         }
       }
     }
+  }
+
+  RangeValues _viewRange(int start, int end) {
+    if (_customRange case final range?) return range;
+    final span = end - start;
+    final preset =
+        _preset ??
+        (_automaticRange
+            ? span >= CurrentRange.hour.milliseconds
+                  ? CurrentRange.hour
+                  : span >= const Duration(minutes: 5).inMilliseconds
+                  ? CurrentRange.tenMinutes
+                  : CurrentRange.minute
+            : null);
+    if (preset == null || span <= preset.milliseconds) {
+      return const RangeValues(0, 1);
+    }
+    return RangeValues(1 - preset.milliseconds / span, 1);
   }
 
   (int, int) _graphBounds(Map record) {
@@ -391,7 +428,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
     if (day == null || !mounted) return;
     setState(() {
       _graphDay = day;
-      _range = const RangeValues(0, 1);
+      _customRange = const RangeValues(0, 1);
     });
     await _load();
   }
@@ -483,6 +520,9 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
     final end = record?['endTime'] as num?;
     final peak = record?['maxTemperatureC'] as num?;
     final graphBounds = record == null ? null : _graphBounds(record);
+    final range = graphBounds == null
+        ? const RangeValues(0, 1)
+        : _viewRange(graphBounds.$1, graphBounds.$2);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -689,7 +729,7 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
                               setState(() {
                                 _graphDay = null;
                                 _chargingRange = false;
-                                _range = const RangeValues(0, 1);
+                                _customRange = const RangeValues(0, 1);
                               });
                               unawaited(_load());
                             },
@@ -724,30 +764,49 @@ class _MonitorRecordingPageState extends State<MonitorRecordingPage> {
               ),
               const SizedBox(height: 10),
               if (graphBounds!.$2 > graphBounds.$1) ...[
-                const Text(
-                  'Select a time range to inspect the original measurements.',
-                  style: TextStyle(fontSize: 14),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final preset in [
+                      CurrentRange.minute,
+                      CurrentRange.tenMinutes,
+                      CurrentRange.hour,
+                      null,
+                    ])
+                      OutlinedButton(
+                        onPressed: _loading
+                            ? null
+                            : () {
+                                setState(() {
+                                  _customRange = null;
+                                  _automaticRange = false;
+                                  _preset = preset;
+                                });
+                                unawaited(_load());
+                              },
+                        child: Text(preset?.label ?? 'All'),
+                      ),
+                  ],
                 ),
                 RangeSlider(
-                  values: _range,
+                  values: range,
                   min: 0,
                   max: 1,
-                  divisions: 100,
                   labels: RangeLabels(
                     clockLabel(
                       graphBounds.$1 +
-                          (graphBounds.$2 - graphBounds.$1) * _range.start,
+                          (graphBounds.$2 - graphBounds.$1) * range.start,
                     ),
                     clockLabel(
                       graphBounds.$1 +
-                          (graphBounds.$2 - graphBounds.$1) * _range.end,
+                          (graphBounds.$2 - graphBounds.$1) * range.end,
                     ),
                   ),
                   onChanged: _loading
                       ? null
                       : (range) {
-                          if (range.end - range.start >= .01) {
-                            setState(() => _range = range);
+                          if (range.end > range.start) {
+                            setState(() => _customRange = range);
                           }
                         },
                   onChangeEnd: (_) => _load(),

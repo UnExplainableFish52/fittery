@@ -13,7 +13,7 @@ class SavedMetricGraph extends StatefulWidget {
     required this.transform,
     required this.active,
     this.viewKey,
-    this.recentHour = false,
+    this.recentRange,
   });
   final ValueListenable<List<Map<String, dynamic>>> source;
   final List<Map<String, dynamic>> initialPoints;
@@ -22,7 +22,7 @@ class SavedMetricGraph extends StatefulWidget {
   final double Function(double) transform;
   final bool Function() active;
   final Object? viewKey;
-  final bool recentHour;
+  final CurrentRange? recentRange;
   @override
   State<SavedMetricGraph> createState() => _SavedMetricGraphState();
 }
@@ -84,7 +84,8 @@ class _SavedMetricGraphState extends State<SavedMetricGraph> {
     }
     if (oldWidget.source != widget.source ||
         oldWidget.viewKey != widget.viewKey ||
-        oldWidget.metric != widget.metric) {
+        oldWidget.metric != widget.metric ||
+        oldWidget.recentRange != widget.recentRange) {
       _pending = widget.source.value;
       _shown = _pending;
       _rendered = null;
@@ -102,12 +103,13 @@ class _SavedMetricGraphState extends State<SavedMetricGraph> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final points = widget.recentHour
+    final range = widget.recentRange;
+    final points = range != null
         ? _shown
               .where(
                 (p) =>
                     p['time'] is num &&
-                    (p['time'] as num) > now - 3600000 &&
+                    (p['time'] as num) > now - range.milliseconds &&
                     (p['time'] as num) <= now,
               )
               .toList()
@@ -115,15 +117,15 @@ class _SavedMetricGraphState extends State<SavedMetricGraph> {
     return RepaintBoundary(
       child: _rendered ??= Column(
         children: [
-          telemetryGraph(
-            context,
-            points,
-            widget.metric,
-            widget.label,
-            widget.color,
-            widget.transform,
+          MetricChart(
+            points: points,
+            metric: widget.metric,
+            label: widget.label,
+            color: widget.color,
+            transform: widget.transform,
+            window: range == null ? null : (now - range.milliseconds, now),
           ),
-          if (_temperature)
+          if (_temperature && range != null)
             const Padding(
               padding: EdgeInsets.only(top: 10),
               child: Text(

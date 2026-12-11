@@ -73,19 +73,13 @@ class AboutSection extends StatelessWidget {
             'Open Settings to adjust charging-target and low-battery thresholds, temperature limits, alarm sounds, monitoring options, and Charging Dashboard preferences. You can also personalize display units, notification details, the notification refresh interval, and how long completed recordings are kept.\n\nTurn individual features on or off to suit your needs. Android notification permissions and background-access settings may also affect how they work.',
           ),
           faq(
-            'How do the Charging Dashboard and lock-screen features work?',
-            'The Charging Dashboard is a dedicated full-screen view of your battery’s charging information. It is enabled by default for new installations; existing users keep their previous preference. Enable it under Settings → Charging dashboard → Enable charging dashboard.\n\nWhile plugged in, tap the main battery display, use the Fullscreen Dashboard button, or open it from Settings. Viewing the dashboard does not turn on background monitoring or start a recording. You can close it with Back, the close button, or slide to dismiss; it also closes when you unplug.'
-                '\n\n'
-                'For the optional charging screen saver, enable Charging dashboard on lock screen in Settings, tap Set up Android screen saver, and select Fittery charging dashboard in Android’s screen-saver settings. Choose a while-charging start condition if your phone offers one.\n\nAndroid and your phone manufacturer control when the screen saver starts while charging and idle. It may not appear immediately when you connect a charger or press Power. The manual dashboard can also appear above the lock screen on supported devices; your phone stays locked and still requires its normal authentication.\n\nFor monitoring information in lock-screen notifications, use Show on lock screen in Fittery’s notification settings. Android’s own notification and privacy settings control what is visible. Availability and behavior vary by Android version and phone.',
-          ),
-          faq(
             'How do Background Alerts and Monitor Mode differ?',
             'Background Alerts is an optional, lightweight way to run your configured battery-level and temperature alarms while Fittery is closed. It reacts to Android battery updates without recording statistics or enabling Monitor Mode. Enable it separately in Settings.\n\nMonitor Mode records readings, history, and statistics and retains its existing alarms. Its dashboard control is independent: turning either feature off does not turn the other off. When both are enabled, they share one status notification and do not duplicate alarms.\n\nThe alert-only status notification is quiet. Dismissing it where Android allows does not disable alerts; use the Settings switch or its Stop action. Swiping away the app normally leaves the service running, but force-stop, Android’s Active apps Stop action, and manufacturer restrictions can interrupt it. Saved choices are restored after supported restarts. Alert timing depends on Android battery updates, not a guaranteed number of seconds.',
           ),
           faq(
             'How do battery alerts, graphs, and charging history work?',
             'Set charge, low-battery and temperature alerts in Settings. Enable Background Alerts or Monitor battery to receive them while the app is closed. Sounds use your phone’s alarm volume.\n\n'
-                'Monitor battery records readings every three seconds when Android allows. Open History to see graphs or manage recordings. Recordings stay until you delete them by default. Turn off Keep recordings until I delete them for 30-day expiry.',
+                'Open History or Settings → Past recordings to browse by date, view graphs, rename recordings, or delete them. Recordings stay until you delete them by default. Turn off Keep recordings until I delete them for 30-day expiry.',
           ),
           faq(
             'Why would I use Fittery every day?',
@@ -108,12 +102,23 @@ class AboutSection extends StatelessWidget {
             'Some phones, especially Xiaomi, Redmi, and POCO devices, restrict background apps to save power. First enable Background Alerts or Monitor Mode in Fittery and allow notifications. Then open your phone’s Settings → Apps → Fittery → Battery or Power, and select No restrictions or Unrestricted. On some Xiaomi phones, this is under Battery saver. Enable Autostart or Background autostart if available. Menu names vary by phone.\n\nFittery’s Settings includes Battery optimization and Autostart & background access shortcuts. The ongoing monitoring notification is part of Android’s background service. We’re working to improve background reliability, but device restrictions may still interrupt monitoring. If it keeps stopping, please report it by email.',
           ),
           faq(
-            'How do I report a problem or suggest an improvement?',
-            'Email $supportEmail — email is the preferred way to report a bug, suggest a feature, or contact the developer. You can also visit ${developerWebsiteUrl.isEmpty ? 'https://saksham.info.np' : developerWebsiteUrl} and use any contact method listed there.\n\nFor problems, include your phone model, Android version, Fittery version, the settings involved, and steps to reproduce the issue. Describe what you expected and what actually happened; screenshots help too. You can find your installed Fittery version under Developer details below. For suggestions, explain what you would like to do and how the change would help.',
+            'What do Current reporting and Current polarity do?',
+            'Current reporting controls how Fittery interprets your phone’s raw current reading. Auto detects whether the phone reports in µA or mA. Current polarity controls the sign. Auto checks sustained changes in the battery’s charge counter to infer direction. Standard keeps the reported sign and Inverted flips it.\n\n'
+                'Positive current means charge is entering the battery. Negative current means charge is leaving it, which can happen even while plugged in. See Diagnostics below for the raw reading and detected calibration.',
           ),
           faq(
-            'How can I support the developer?',
-            'A personal message is a wonderful way to support Fittery. Visit ${developerWebsiteUrl.isEmpty ? 'https://saksham.info.np' : developerWebsiteUrl} and send a message through one of the contact options, or email me directly at $supportEmail. Share how you use the app, suggest an idea, or simply say hello.\n\nTaking a moment to reach out means a lot to me. Your messages bring happiness and encouragement, and knowing that Fittery is useful to you makes the work worthwhile. Thank you for supporting this free, open-source project.',
+            'How do the Charging Dashboard and lock-screen features work?',
+            'The Charging Dashboard is a dedicated full-screen view of your battery’s charging information. It is enabled by default for new installations; existing users keep their previous preference. Enable it under Settings → Charging dashboard → Enable charging dashboard.\n\nWhile plugged in, tap the main battery display, use the Fullscreen Dashboard button, or open it from Settings. Viewing the dashboard does not turn on background monitoring or start a recording. Tap Dismiss or use Android Back to close it. It also closes when you unplug.'
+                '\n\n'
+                'For the optional charging screen saver, enable Charging dashboard on lock screen in Settings, tap Set up Android screen saver, and select Fittery charging dashboard in Android’s screen-saver settings. Choose a while-charging start condition if your phone offers one.\n\nAndroid and your phone manufacturer control when the screen saver starts while charging and idle. It may not appear immediately when you connect a charger or press Power. The manual dashboard can also appear above the lock screen on supported devices; your phone stays locked and still requires its normal authentication.\n\nFor monitoring information in lock-screen notifications, use Show on lock screen in Fittery’s notification settings. Android’s own notification and privacy settings control what is visible. Availability and behavior vary by Android version and phone.',
+          ),
+          faq(
+            'What does Notification refresh interval change?',
+            'Choose how often Fittery updates the live Monitor battery notification: every 1, 3, or 5 seconds. Battery recordings still sample every three seconds. Android may delay updates or sampling while your phone is asleep.',
+          ),
+          faq(
+            'How do I report a problem or share feedback?',
+            'Tap Email support below. For a bug, include your phone model, Android and Fittery versions, and the steps that reproduce it.',
           ),
         ]),
         heading('Developer details'),
@@ -122,9 +127,13 @@ class AboutSection extends StatelessWidget {
             title: Text(developerName),
             subtitle: Text(developerCredit),
           ),
-          const ListTile(
-            title: Text('Support & privacy'),
-            subtitle: SelectableText(supportEmail),
+          ListTile(
+            title: const Text('Email support'),
+            trailing: const Icon(Icons.open_in_new, size: 17),
+            onTap: () => _open(
+              context,
+              Uri(scheme: 'mailto', path: supportEmail).toString(),
+            ),
           ),
           ListTile(
             key: const ValueKey('app-version'),
@@ -144,19 +153,17 @@ class AboutSection extends StatelessWidget {
           ListTile(
             key: const ValueKey('privacy-policy'),
             title: const Text('Privacy policy'),
-            subtitle: Text(
-              privacyPolicyUrl.isEmpty
-                  ? 'Read the policy · public link pending'
-                  : privacyPolicyUrl,
-              style: const TextStyle(fontSize: 14),
-            ),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => showDialog<void>(
               context: context,
               builder: (ctx) => DecisionDialog(
                 title: const Text('Privacy policy'),
-                content: const SingleChildScrollView(
+                content: SingleChildScrollView(
                   child: SelectableText(
-                    privacyPolicyText,
+                    privacyPolicyText.replaceFirst(
+                      'Contact: $supportEmail\n',
+                      '',
+                    ),
                     style: TextStyle(fontSize: 14, height: 1.6),
                   ),
                 ),

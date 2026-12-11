@@ -174,8 +174,13 @@ class MainActivity : FlutterActivity() {
                     "appSettings" -> { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName"))); result.success(null) }
                     "openLink" -> {
                         val uri = Uri.parse(call.arguments as String)
-                        require(uri.scheme == "https" && !uri.host.isNullOrBlank()) { "A valid HTTPS link is required." }
-                        startActivity(Intent(Intent.ACTION_VIEW, uri)); result.success(null)
+                        val action = when {
+                            uri.scheme == "https" && !uri.host.isNullOrBlank() -> Intent.ACTION_VIEW
+                            uri.scheme == "mailto" && !uri.schemeSpecificPart.isNullOrBlank() -> Intent.ACTION_SENDTO
+                            else -> throw IllegalArgumentException("A valid website or email address is required.")
+                        }
+                        startActivity(Intent(action, uri))
+                        result.success(null)
                     }
                     else -> result.notImplemented()
                 }

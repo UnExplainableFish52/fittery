@@ -34,7 +34,7 @@ void main() {
   };
 
   testWidgets(
-    'A past recording opens its complete report and stored graph range',
+    'A long recording opens at the last hour and can show every reading',
     (tester) async {
       final calls = <MethodCall>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -85,10 +85,25 @@ void main() {
       expect(find.text('Recording report'), findsOneWidget);
       expect(find.text('-4.00 W'), findsOneWidget);
       final query = calls.singleWhere((c) => c.method == 'recordingDetail');
-      expect(query.arguments, {'id': 7, 'since': null, 'until': null});
+      expect(query.arguments, {
+        'id': 7,
+        'since': start + 3600000,
+        'until': null,
+      });
       await tester.scrollUntilVisible(find.text('Saved measurements'), 300);
       await tester.pumpAndSettle();
       expect(find.text('Saved measurements'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.widgetWithText(OutlinedButton, 'All'),
+        250,
+      );
+      await tester.tap(find.widgetWithText(OutlinedButton, 'All'));
+      await tester.pumpAndSettle();
+      expect(calls.lastWhere((c) => c.method == 'recordingDetail').arguments, {
+        'id': 7,
+        'since': null,
+        'until': null,
+      });
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       c.dispose();

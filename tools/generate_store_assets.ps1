@@ -20,7 +20,7 @@ function Rounded-Rectangle([float] $X, [float] $Y, [float] $Width, [float] $Heig
     return $path
 }
 
-$source = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'FitteryLogo_512x512.png'))
+$source = [System.Drawing.Bitmap]::new((Join-Path $projectRoot 'misc/branding/FitteryLogo_512x512.png'))
 $icon = [System.Drawing.Bitmap]::new(512, 512, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $iconGraphics = [System.Drawing.Graphics]::FromImage($icon)
 try {

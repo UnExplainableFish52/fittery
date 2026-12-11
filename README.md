@@ -87,7 +87,7 @@ Enable the optional charging dashboard in Settings, then touch the main battery 
 
 ## App branding
 
-`FitteryLogo_512x512.png` is the icon artwork used for legacy launcher icons, the dashboard header, onboarding, and the Play Store upload. `FitteryNoBG.svg` supplies the transparent symbol for the adaptive launcher icon. `FitteryTransparentSplash_512x512.png` contains the symbol and wordmark used for the native splash screen. Android 12+ uses a padded version to keep the full artwork inside the system's circular splash mask. Both light and dark system modes use the same dark splash background.
+`misc/branding/FitteryLogo_512x512.png` is the icon artwork used for legacy launcher icons, the dashboard header, onboarding, and the Play Store upload. `misc/branding/FitteryNoBG.svg` supplies the transparent symbol for the adaptive launcher icon. `assets/branding/FitteryTransparentSplash_512x512.png` contains the symbol and wordmark used for the native splash screen. Android 12+ uses a padded version to keep the full artwork inside the system's circular splash mask. Both light and dark system modes use the same dark splash background.
 
 After replacing the source artwork, run `.\tools\generate_branding.ps1` in PowerShell on Windows to regenerate the Android launcher sizes, adaptive foreground, and splash asset. Run `.\tools\generate_store_assets.ps1 -IconOnly` to update the shared in-app logo and Play Store icon without regenerating the feature graphic. Rebuild and restart the app to see native branding changes. Upload `store-assets/app-icon-512.png` separately in Play Console to update the store listing.
 
